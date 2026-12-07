@@ -406,7 +406,7 @@ BRD::Bloqueio de ramo direito.
 BRE::Bloqueio de ramo esquerdo.
 BVA::Broncopneumonia viral aguda (uso local); confirmar na instituição.
 CAPD::Diálise peritoneal ambulatorial contínua.
-CAT::Cateterismo cardíaco.
+CAT::Cateterismo cardíaco ou Comunicação de Acidente de Trabalho, conforme o contexto.
 CAV::Cateter de acesso venoso (uso institucional).
 CC::Centro cirúrgico.
 CCIH::Comissão de Controle de Infecção Hospitalar.
@@ -415,7 +415,7 @@ CH::Concentrado de hemácias.
 CIA::Comunicação interatrial.
 CID::Classificação Internacional de Doenças.
 CIV::Comunicação interventricular.
-CPAP::Pressão positiva contínua nas vias aéreas.
+CPAP::Pressão positiva contínua nas vias aéreas: ventilação não invasiva com uma pressão única durante toda a respiração (usada, por exemplo, na apneia do sono e no edema agudo de pulmão). Veja também BiPAP.
 CPK, CK::Creatinofosfoquinase, enzima muscular.
 CPM::Conforme prescrição médica.
 Cr::Creatinina.

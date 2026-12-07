@@ -26,7 +26,7 @@ Site publicado: https://enfbase.com.br (o endereço antigo https://enfbase.verce
 | `data10.js` | Mais 30 medicamentos (letras Q, U e Z, entre outras), com vias, antídotos e perguntas |
 | `data11.js` | Mais 30 medicamentos (soros, cardiologia, psiquiatria, antibióticos, obstetrícia e outros) |
 | `data12.js` | Mais 30 medicamentos (Dorflex, Neosaldina, nimesulida, dabigatrana, tenecteplase, metilergometrina, carvão ativado, azul de metileno e outros) |
-| `glos1.js` a `glos6.js` | Aba Termos: glossário com cerca de 2.270 itens (1.650 termos técnicos), siglas, prefixos, sufixos e radicais, com pesquisa (definições escritas para o EnfBase) |
+| `glos1.js` a `glos7.js` | Aba Termos: glossário com cerca de 2.370 itens (1.650 termos técnicos), siglas, prefixos, sufixos e radicais, com pesquisa (definições escritas para o EnfBase) |
 | `instr.js` | Aba Instrumentos: cerca de 30 materiais com fotos reais do Wikimedia Commons (licenças livres, com crédito) e desenhos próprios em SVG, tabelas de cores e tamanhos (jelco, agulhas, escalpe, sondas), como usar e cuidados |
 | `sw.js`, `manifest.webmanifest`, `icon.svg` | Instalação como app e uso offline |
 | `android/` | APK antigo para Android e seu código-fonte (versão anterior, sem login) |
