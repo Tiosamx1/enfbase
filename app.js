@@ -183,6 +183,27 @@ const chev='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="
 const starSvg=on=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>`;
 const hvTag='<span class="hv">Alta vigilância</span>';
 let view='guia',from='guia';const scrollMem={};
+let NAV_POP=false,NAV_D=0;
+function navPush(v){
+  if(NAV_POP||!USER)return;
+  const id=v==='detalhe'&&cur?cur.id:null,st=history.state;
+  try{
+    if(!st||!st.app){NAV_D=0;history.replaceState({app:1,v,id,d:0},'','#'+v);return}
+    if(st.v===v&&st.id===id)return;
+    NAV_D=(st.d||0)+1;history.pushState({app:1,v,id,d:NAV_D},'','#'+v);
+  }catch(e){}
+}
+const canBack=()=>{try{return !!(history.state&&history.state.app&&history.state.d>0)}catch(e){return false}};
+window.addEventListener('popstate',e=>{
+  const st=e.state;if(!st||!st.app||!USER||$('#app').hidden)return;
+  NAV_POP=true;
+  try{
+    if(st.v==='detalhe'&&st.id!=null&&D[st.id])openDetail(st.id);
+    else if(st.v==='tabela')openTabela('','');
+    else go(st.v);
+    window.scrollTo(0,scrollMem[st.v]||0);
+  }finally{NAV_POP=false}
+});
 function show(v){
   scrollMem[view]=window.scrollY;
   document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
@@ -194,6 +215,7 @@ function show(v){
   const tabs=[...document.querySelectorAll('.tab')],ti=tabs.findIndex(t=>t.dataset.v===tabV);
   if(ti>=0)$('#tab-ind').style.transform=`translateX(${ti*100}%)`;$('#tab-ind').style.opacity=ti>=0?1:0;
   if(v==='guia'&&USER)renderHello();
+  navPush(v);
 }
 let favFrom='guia';
 function go(v){
@@ -493,8 +515,8 @@ function openTabela(A,B){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ya]');if(b){openTabela(b.dataset.ya,b.dataset.yb)}
   if(e.target.closest('#open-ytab'))openTabela('','');
   if(e.target.closest('#open-fav')){go('fav')}
-  if(e.target.closest('#fav-back')){go(favFrom||'guia')}
-  if(e.target.closest('#ytab-back')){show(yFrom);window.scrollTo(0,0)}});
+  if(e.target.closest('#fav-back')){if(canBack())history.back();else go(favFrom||'guia')}
+  if(e.target.closest('#ytab-back')){if(canBack())history.back();else{show(yFrom);window.scrollTo(0,0)}}});
 
 /* ---------- ficha ---------- */
 let cur=null;
@@ -524,7 +546,7 @@ function openDetail(id){
 }
 function updFav(){const on=isFav(cur);$('#fav-btn').innerHTML=starSvg(on);$('#fav-btn').classList.toggle('star-on',on);$('#fav-btn').setAttribute('aria-label',on?'Remover dos favoritos':'Adicionar aos favoritos')}
 $('#fav-btn').onclick=()=>{const i=S.fav.indexOf(cur.n);i>=0?S.fav.splice(i,1):S.fav.push(cur.n);save();updFav();renderList()};
-$('#back').onclick=()=>{const y=scrollMem[from]||0;if(from==='fav')renderFav();if(from==='quiz'&&!QZ.active)renderQuizHome();show(from);window.scrollTo(0,y)};
+$('#back').onclick=()=>{if(canBack()){history.back();return}const y=scrollMem[from]||0;if(from==='fav')renderFav();if(from==='quiz'&&!QZ.active)renderQuizHome();show(from);window.scrollTo(0,y)};
 window.addEventListener('scroll',()=>{if(view==='detalhe')$('#detbar').classList.toggle('scrolled',window.scrollY>90)},{passive:true});
 
 /* ---------- favoritos ---------- */
