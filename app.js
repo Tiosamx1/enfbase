@@ -1,6 +1,6 @@
 const G={atb:'Antimicrobianos',cv:'Cardiovascular',dor:'Dor e sedação',anest:'Anestesia e intubação',gi:'Digestivo',resp:'Respiratório',ele:'Eletrólitos e soluções',coag:'Coagulação',neuro:'Neuro e psiquiatria',hor:'Hormônios e corticoides',ant:'Antídotos',out:'Outros'};
-const CAT={cls:'Identificação de classe do fármaco',ind:'Indicação (para que serve)',dil:'Diluição e reconstituição',pos:'Posologia',ae:'Efeitos adversos',ant:'Antídotos e compatibilidade',ins:'Instrumentos e materiais'};
-const CATS={cls:'Classe',ind:'Indicação',dil:'Diluição',pos:'Posologia',ae:'Efeitos adversos',ant:'Antídotos',ins:'Instrumentos'};
+const CAT={cls:'Identificação de classe do fármaco',ind:'Indicação (para que serve)',dil:'Diluição e reconstituição',pos:'Posologia',ae:'Efeitos adversos',ant:'Antídotos e compatibilidade',ins:'Instrumentos e materiais',pcr:'PCR e Arritmias'};
+const CATS={cls:'Classe',ind:'Indicação',dil:'Diluição',pos:'Posologia',ae:'Efeitos adversos',ant:'Antídotos',ins:'Instrumentos',pcr:'PCR'};
 const CLS_IDS=['Cefazolina#1','Cefepima#1','Meropenem#0'];
 const ROLES=['Estudante de enfermagem','Técnico(a) de enfermagem','Enfermeiro(a)','Estudante de medicina','Médico(a)','Estudante de farmácia','Farmacêutico(a)','Professor(a)','Outro'];
 const $=s=>document.querySelector(s);
@@ -269,7 +269,9 @@ function renderPcr(){
   const ic='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2-5 3 10 3-8 2 3h6"/></svg>';
   $('#pcr-list').innerHTML=PCR_TOPICS.map(([t,d,html,open])=>html
     ?`<details class="pcr-topic pcr-has"${open?' open':''}><summary><span class="ic">${ic}</span><span class="pt"><b>${t}</b><small>${d}</small></span><span class="chev" aria-hidden="true">▾</span></summary><div class="pcr-body">${html}</div></details>`
-    :`<div class="pcr-topic"><span class="ic">${ic}</span><div><h3>${t}</h3><p>${d}</p><span class="soon">Conteúdo em breve</span></div></div>`).join('');
+    :`<div class="pcr-topic"><span class="ic">${ic}</span><div><h3>${t}</h3><p>${d}</p><span class="soon">Conteúdo em breve</span></div></div>`).join('')
+    +`<button class="btn full" id="pcr-quiz" style="margin-top:6px">Fazer o quiz de PCR e Arritmias</button>`;
+  $('#pcr-quiz').onclick=()=>{QZ.tab='play';QZ.cat='pcr';startQuiz({cat:'pcr',n:10});show('quiz');window.scrollTo(0,0)};
 }
 
 
@@ -572,6 +574,7 @@ function bank(){
     const inc=b.I[Math.floor(Math.random()*b.I.length)];
     out.push({id:'y#'+n,cat:'ant',d,text:`Segundo a planilha de compatibilidade, qual destes é INCOMPATÍVEL em Y com ${n}?`,ok:inc,opts:[inc,...shuffle(b.C).slice(0,3)],exp:`${inc} é incompatível em Y com ${n}. Use via separada ou lave a via antes e depois.`})});
   if(typeof INSTR_Q!=='undefined')INSTR_Q.forEach((q,i)=>{const it=INSTR.find(x=>x.id===q[0]);out.push({id:'in#'+i,cat:'ins',d:null,ins:q[0],insN:it?it.n:'',text:q[1],ok:q[2],opts:[q[2],q[3],q[4],q[5]],exp:q[6]})});
+  if(typeof PCR_Q!=='undefined')PCR_Q.forEach((q,i)=>out.push({id:'pc#'+i,cat:'pcr',d:null,pcr:1,img:q[6]||'',text:q[0],ok:q[1],opts:[q[1],q[2],q[3],q[4]],exp:q[5]}));
   return BANK=out;
 }
 const QZ={active:false,tab:'play',cat:'all',n:10,list:[],i:0,score:0,wrong:[],cfg:null,confirm:false};
@@ -590,7 +593,7 @@ const lv=p=>p==null?'lv-none':p>=70?'lv-ok':p>=50?'lv-mid':'lv-low';
 const pct=s=>s&&s[1]?Math.round(s[0]/s[1]*100):null;
 function renderQuizHome(){
   QZ.active=false;
-  const head=`<header class="top"><h1 class="h1p">Quiz</h1><p class="subp">${bank().length} perguntas sobre os ${D.length} medicamentos do guia e os instrumentos</p></header>
+  const head=`<header class="top"><h1 class="h1p">Quiz</h1><p class="subp">${bank().length} perguntas sobre medicamentos, instrumentos e PCR</p></header>
   <div class="seg" role="tablist"><button id="qt-play" role="tab" aria-selected="${QZ.tab==='play'}">Praticar</button><button id="qt-perf" role="tab" aria-selected="${QZ.tab==='perf'}">Desempenho</button></div>`;
   $('#quiz').innerHTML=head+(QZ.tab==='play'?playHtml():perfHtml());
   $('#qt-play').onclick=()=>{QZ.tab='play';QZ.confirm=false;renderQuizHome()};
@@ -633,7 +636,7 @@ function renderQ(){
   $('#quiz').innerHTML=`<div class="q-top"><button class="icon-btn" id="qz-exit" aria-label="Sair do quiz"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     <span class="mono" id="qz-sc" style="color:var(--muted);font-size:14px">${QZ.i+1} / ${tot} · ${QZ.score} acertos</span><span class="q-cat">${CATS[q.cat]}</span></div>
   <div class="q-prog"><span style="width:${QZ.i/tot*100}%"></span></div>
-  <p class="q-text">${esc(q.text)}</p>
+  <p class="q-text">${esc(q.text)}</p>${q.img&&typeof ecgSvg==='function'?`<div class="q-img">${ecgSvg(q.img)}</div>`:''}
   <div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}" style="--i:${i}"><b>${'ABCD'[i]}</b><span>${esc(o)}</span></button>`).join('')}</div>
   <div id="qz-fb"></div>`;
   $('#qz-exit').onclick=()=>{QZ.active=false;renderQuizHome();window.scrollTo(0,0)};
@@ -650,9 +653,9 @@ function answer(i){
   $('#qz-sc').textContent=`${QZ.i+1} / ${QZ.list.length} · ${QZ.score} acertos`;
   $('#qz-fb').innerHTML=`<div class="fb ${right?'ok':'no'}"><h3>${right?'Correto':'Resposta incorreta'}</h3>
     ${right?'':`<p><strong>Certa:</strong> ${esc(q.ok)}</p>`}<p>${esc(q.exp||'')}</p>
-    <button class="link" id="qz-see">${q.d?'Ver ficha de '+esc(q.d.n):'Ver '+esc(q.insN||'instrumento')}</button></div>
+    <button class="link" id="qz-see">${q.d?'Ver ficha de '+esc(q.d.n):q.pcr?'Ver na aba PCR e Arritmias':'Ver '+esc(q.insN||'instrumento')}</button></div>
     <button class="btn next" id="qz-next">${last?'Ver resultado':'Próxima pergunta'}</button>`;
-  $('#qz-see').onclick=()=>q.d?openDetail(q.d.id):openInstr(q.ins);
+  $('#qz-see').onclick=()=>q.d?openDetail(q.d.id):q.pcr?go('pcr'):openInstr(q.ins);
   $('#qz-next').onclick=()=>{if(last)finish();else{QZ.i++;renderQ()}window.scrollTo(0,0)};
   $('#qz-next').scrollIntoView({block:'nearest',behavior:'smooth'});
 }
@@ -667,7 +670,7 @@ function finish(){
     <div class="ring-wrap"><svg class="ring" viewBox="0 0 170 170" width="170" height="170" aria-hidden="true"><circle class="trk" cx="85" cy="85" r="${R}"/><circle class="val" cx="85" cy="85" r="${R}" stroke="${col}" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p/100)}" style="--full:${C}"/></svg><p class="big"><span><span id="res-n">${s}</span><small>/${n}</small></span></p></div>
     <p style="font-weight:700;margin:0">${p}% de acertos</p><p style="color:var(--muted);margin:6px 0 0">${msg}</p>
     <div class="actions" style="justify-content:center">${QZ.wrong.length?`<button class="btn wide" id="qz-redo">Refazer os ${QZ.wrong.length} erros</button>`:''}<button class="btn ghost wide" id="qz-new">Novo quiz</button><button class="btn ghost wide" id="qz-perf">Ver desempenho</button></div></div>
-  ${QZ.wrong.length?`<div class="panel"><h2>Para revisar</h2><div class="review">${QZ.wrong.map(q=>`<div class="it"><p>${esc(q.text)}</p><p class="ans">${esc(q.ok)}</p>${q.d?`<button class="link" style="margin-top:4px" data-id="${q.d.id}">Ver ficha</button>`:`<button class="link" style="margin-top:4px" data-ins="${q.ins}">Ver instrumento</button>`}</div>`).join('')}</div></div>`:''}`;
+  ${QZ.wrong.length?`<div class="panel"><h2>Para revisar</h2><div class="review">${QZ.wrong.map(q=>`<div class="it"><p>${esc(q.text)}</p><p class="ans">${esc(q.ok)}</p>${q.d?`<button class="link" style="margin-top:4px" data-id="${q.d.id}">Ver ficha</button>`:q.pcr?`<button class="link" style="margin-top:4px" data-go="pcr">Ver na aba PCR</button>`:`<button class="link" style="margin-top:4px" data-ins="${q.ins}">Ver instrumento</button>`}</div>`).join('')}</div></div>`:''}`;
   countUp($('#res-n'),s);if(p>=70)setTimeout(confetti,350);
   const ids=QZ.wrong.map(q=>q.id);
   const r=$('#qz-redo');if(r)r.onclick=()=>{startQuiz({ids,n:ids.length});window.scrollTo(0,0)};
