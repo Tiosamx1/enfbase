@@ -338,6 +338,20 @@ details.pcr-topic{display:block;padding:0}
 .ht-t{margin:20px 0 0;font-size:19px}
 .mac-big{font-size:22px!important;font-weight:800;letter-spacing:.04em;text-align:center}
 .mac-tip{margin-top:10px!important;font-size:15px!important;padding-top:8px;border-top:1px dashed var(--line)}
+.alg{margin-top:14px;display:flex;flex-direction:column;gap:0}
+.alg-step{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);position:relative;margin-bottom:22px}
+.alg-step:not(:last-child)::after{content:"";position:absolute;left:28px;bottom:-22px;height:22px;border-left:2px dashed var(--muted)}
+.alg-step p{margin:4px 0 0!important}
+.alg-n{flex:none;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:800;display:flex;align-items:center;justify-content:center}
+.alg-step.alg-q{border-color:var(--alert);background:var(--alert-soft)}.alg-step.alg-q .alg-n{background:var(--alert);color:#fff}
+.alg-step.alg-ok{border-color:var(--ok);background:var(--ok-soft)}.alg-step.alg-ok .alg-n{background:var(--ok);color:#fff}
+.alg-branch{display:grid;grid-template-columns:1fr;gap:10px;margin:-8px 0 22px}
+@media (min-width:600px){.alg-branch{grid-template-columns:1fr 1fr}}
+.alg-col{border-radius:14px;padding:12px 14px;border:2px solid}
+.alg-col.shock{border-color:var(--bad);background:var(--bad-soft)}.alg-col.noshock{border-color:var(--accent);background:var(--accent-soft)}
+.alg-h{margin:0!important;font-weight:800;font-size:15.5px!important}.alg-col.shock .alg-h{color:var(--bad)}.alg-col.noshock .alg-h{color:var(--accent)}
+.alg-col ol{margin:8px 0 0;padding-left:20px}.alg-col li{margin:6px 0;line-height:1.5}
+.alg-list{margin:8px 0 0;padding-left:20px}.alg-list li{margin:6px 0;line-height:1.5}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px))}
 .tabbar .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
 .tab{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 8px;font-size:11.5px;font-weight:600;color:var(--muted)}

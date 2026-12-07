@@ -85,13 +85,71 @@ const PCR_HT=`<p>Os <b>5 Hs e 5 Ts</b> são as <b>causas reversíveis</b> da par
 +causa('Trombose coronária (infarto)','T',`dor no peito antes da parada, alterações no ECG, fatores de risco cardiovascular.`,`após o retorno da circulação, encaminhar para reperfusão (cateterismo ou trombolítico), conforme protocolo.`)
 +causa('Trombose pulmonar (TEP)','T',`imobilização prolongada, pós-operatório, trombose venosa profunda, câncer, uso de anticoncepcional; falta de ar súbita antes da parada.`,`quando o TEP é suspeito ou confirmado, a equipe pode usar trombolítico durante a RCP, conforme protocolo.`);
 
+/* Algoritmo da PCR no adulto — texto do EnfBase com base nas diretrizes da AHA (2020 e atualizações 2025) */
+const passo=(n,t,body,cls)=>`<div class="alg-step ${cls||''}"><span class="alg-n">${n}</span><div><b>${t}</b>${body}</div></div>`;
+const PCR_ALG=`<p>O algoritmo é o <b>passo a passo</b> que a equipe segue quando encontra um adulto em parada cardiorrespiratória. A ideia é simples: <b>reconhecer rápido, comprimir forte, dar choque quando o ritmo for chocável e procurar a causa</b>. Cada ciclo dura <b>2 minutos</b>.</p>
+<div class="alg">`
++passo('1','Segurança e chamado',`<p>Confira se o local é seguro. Chame o paciente e toque nos ombros. Se não responder, <b>peça ajuda</b> (acione o código da PCR) e peça o <b>carrinho de emergência com o desfibrilador</b>.</p>`)
++passo('2','Respira? Tem pulso?',`<p>Olhe o tórax e sinta o <b>pulso central</b> (carotídeo) <b>ao mesmo tempo</b>, por no máximo <b>10 segundos</b>. Se não respira (ou só tem gasping) e não tem pulso: <b>é PCR</b>.</p>`)
++passo('3','Comece a RCP',`<p>Inicie as <b>compressões imediatamente</b>: 30 compressões para 2 ventilações com bolsa-válvula-máscara (Ambu) e oxigênio. Coloque as pás ou eletrodos e o monitor assim que chegarem, sem parar as compressões.</p>`)
++passo('4','Analise o ritmo: é chocável?',`<p>Pare as compressões por poucos segundos só para olhar o monitor. Lembre do macete: <b>TV e FV dão choque</b>.</p>`,'alg-q')
++`<div class="alg-branch">
+<div class="alg-col shock"><p class="alg-h">SIM: FV ou TV sem pulso</p>
+<ol>
+<li><b>Choque</b> (energia indicada pelo fabricante; no bifásico, em geral 120 a 200 J) e volte <b>logo</b> às compressões.</li>
+<li><b>RCP por 2 min</b>. Puncione acesso <b>venoso</b> (se não conseguir, <b>intraósseo</b>).</li>
+<li>Analise o ritmo. Continua chocável? <b>Novo choque</b>.</li>
+<li><b>RCP por 2 min</b> + <b>adrenalina 1 mg</b> (repete a cada 3 a 5 min). Considere via aérea avançada e capnografia.</li>
+<li>Analise. Continua chocável? <b>Choque</b>.</li>
+<li><b>RCP por 2 min</b> + <b>amiodarona 300 mg</b> (2ª dose de 150 mg) <i>ou</i> lidocaína. Trate as causas (5 Hs e 5 Ts).</li>
+</ol></div>
+<div class="alg-col noshock"><p class="alg-h">NÃO: AESP ou assistolia</p>
+<ol>
+<li><b>Adrenalina 1 mg o quanto antes</b> (repete a cada 3 a 5 min).</li>
+<li><b>RCP por 2 min</b>. Considere via aérea avançada e capnografia.</li>
+<li>Analise o ritmo a cada 2 min. <b>Nunca dê choque</b> em AESP ou assistolia.</li>
+<li><b>Procure e trate as causas: 5 Hs e 5 Ts</b>.</li>
+<li>Se o ritmo virar FV ou TV, siga para o lado do <b>choque</b>.</li>
+</ol></div>
+</div>`
++passo('5','Voltou? (RCE)',`<p>Sinais de <b>retorno da circulação espontânea (RCE)</b>: pulso e pressão arterial presentes, aumento brusco do CO<sub>2</sub> expirado na capnografia, ou ondas de pressão na pressão arterial invasiva. Se voltou, inicie os <b>cuidados pós-PCR</b>. Se não, volte ao passo 4.</p>`,'alg-ok')
++`</div>
+<h3 class="ht-t">RCP de alta qualidade</h3>
+<ul class="alg-list">
+<li><b>Ritmo:</b> 100 a 120 compressões por minuto.</li>
+<li><b>Profundidade:</b> 5 a 6 cm no adulto, no centro do peito (metade inferior do esterno).</li>
+<li><b>Deixe o tórax voltar</b> totalmente entre as compressões (não se apoie).</li>
+<li><b>Pare o mínimo possível:</b> pausas de menos de 10 segundos.</li>
+<li><b>Troque quem comprime a cada 2 minutos</b> (ou antes, se cansar), aproveitando a checagem do ritmo.</li>
+<li><b>Sem via aérea avançada:</b> 30 compressões para 2 ventilações.</li>
+<li><b>Com via aérea avançada</b> (tubo): compressões contínuas e <b>1 ventilação a cada 6 segundos</b>.</li>
+<li><b>Não ventile demais:</b> só o suficiente para o tórax subir.</li>
+<li><b>Capnografia:</b> se o CO<sub>2</sub> expirado estiver abaixo de 10 mmHg, a RCP precisa melhorar.</li>
+</ul>
+<h3 class="ht-t">Papel da equipe de enfermagem</h3>
+<ul class="alg-list">
+<li><b>Compressões:</b> revezar a cada 2 minutos.</li>
+<li><b>Via aérea:</b> Ambu com oxigênio, aspiração, auxílio na intubação.</li>
+<li><b>Acesso e medicações:</b> acesso venoso (ou intraósseo), preparo e administração; após cada medicação, <b>flush de 20 mL de SF</b> e elevar o membro.</li>
+<li><b>Tempo e registro:</b> cronometrar os ciclos de 2 min e a adrenalina (3 a 5 min) e anotar horários, ritmos, choques e medicações.</li>
+<li><b>Carrinho de emergência:</b> trazer, montar o desfibrilador e conferir o material.</li>
+</ul>
+<div class="cagada"><p><b>Novidades das diretrizes AHA 2025 para adultos</b></p>
+<ol>
+<li>Para medicações, a preferência é o <b>acesso venoso</b>; o <b>intraósseo</b> fica para quando o venoso falhar.</li>
+<li>A <b>RCP com dispositivos mecânicos</b> (compressor automático) <b>não é recomendada de rotina</b>; pode ser usada em situações específicas, como transporte ou risco para a equipe.</li>
+<li>A <b>desfibrilação dupla sequencial</b> e a <b>mudança do vetor das pás</b> na FV que não cede ainda <b>não têm benefício comprovado</b>.</li>
+<li>Em mulheres, é aceitável <b>ajustar o sutiã</b> em vez de retirá-lo para colocar as pás, para não atrasar o choque.</li>
+<li>No adulto com <b>engasgo grave</b> (obstrução por corpo estranho), fazer ciclos de <b>5 golpes nas costas e 5 compressões abdominais</b> até desobstruir ou a vítima ficar inconsciente.</li>
+</ol></div>`;
+
 /* tópicos: [título, descrição, conteúdo (vazio = em breve), aberto] */
 const PCR_TOPICS=[
  ['Os 4 ritmos de PCR','Chocáveis e não chocáveis, com o macete para não esquecer.',PCR_INTRO+PCR_GRUPOS,true],
  ['Ritmos chocáveis','Fibrilação ventricular (FV) e taquicardia ventricular sem pulso (TVSP).',PCR_CHOC],
  ['Ritmos não chocáveis','Assistolia (com o Protocolo CAGADA) e atividade elétrica sem pulso (AESP).',PCR_NAOCHOC],
  ['5 Hs e 5 Ts','As causas reversíveis da parada cardíaca, com os macetes Vo Xi Te CaH e TEN TAMTO TROMBO TROMBO.',PCR_HT],
- ['Algoritmo da PCR no adulto','Sequência do atendimento: reconhecimento, RCP de alta qualidade, desfibrilação e medicamentos.',''],
+ ['Algoritmo da PCR no adulto','O passo a passo do atendimento, RCP de alta qualidade, papel da enfermagem e novidades da AHA 2025.',PCR_ALG],
  ['Bradiarritmias','Bradicardia sinusal e bloqueios atrioventriculares: sinais de instabilidade e tratamento.',''],
  ['Taquiarritmias','Taquicardia supraventricular, fibrilação e flutter atrial, taquicardia ventricular com pulso.',''],
  ['Medicamentos da PCR','Adrenalina, amiodarona, lidocaína e outros: doses e momentos de uso.',''],
@@ -166,5 +224,28 @@ const PCR_Q=[
 ['Qual o tratamento do tamponamento cardíaco?','Pericardiocentese','Drenagem do tórax','Trombolítico','Desfibrilação','Punção do pericárdio para retirar o líquido.'],
 ['Na PCR por intoxicação por opioides, qual antídoto pode ser usado?','Naloxona','Flumazenil','Atropina','Vitamina K','Acione também o CIATox.'],
 ['Na PCR por TEP (trombose pulmonar) suspeita ou confirmada, o que a equipe pode usar durante a RCP?','Trombolítico, conforme protocolo','Heparina SC apenas','Furosemida','Nenhum medicamento','O trombolítico pode dissolver o trombo pulmonar.'],
-['Qual fator aumenta o risco de PCR por trombose pulmonar (TEP)?','Imobilização prolongada e pós-operatório','Hidratação adequada','Caminhar após cirurgia','Ter pressão normal','Também trombose venosa profunda, câncer e anticoncepcional.']
+['Qual fator aumenta o risco de PCR por trombose pulmonar (TEP)?','Imobilização prolongada e pós-operatório','Hidratação adequada','Caminhar após cirurgia','Ter pressão normal','Também trombose venosa profunda, câncer e anticoncepcional.'],
+['Qual o primeiro passo ao encontrar um adulto que não responde?','Garantir a segurança do local, chamar ajuda e pedir o desfibrilador','Fazer acesso venoso','Dar adrenalina','Intubar imediatamente','Sem ajuda e sem desfibrilador, a chance de sobrevida cai.'],
+['Por quanto tempo, no máximo, se checa respiração e pulso na suspeita de PCR?','10 segundos','1 minuto','30 segundos','5 minutos','Respiração e pulso são checados ao mesmo tempo.'],
+['Onde se checa o pulso no adulto em suspeita de PCR?','Pulso central (carotídeo)','Pulso radial','Pulso pedioso','Na ponta do dedo','O pulso central é o mais confiável.'],
+['Qual a relação compressão-ventilação no adulto sem via aérea avançada?','30:2','15:2','5:1','30:5','Com via aérea avançada, compressões contínuas e 1 ventilação a cada 6 s.'],
+['Qual a frequência das compressões na RCP de alta qualidade?','100 a 120 por minuto','60 a 80 por minuto','140 a 160 por minuto','40 por minuto','Ritmo rápido e constante.'],
+['Qual a profundidade das compressões no adulto?','5 a 6 cm','1 a 2 cm','8 a 10 cm','Quanto mais fundo, melhor, sem limite','E deixar o tórax voltar totalmente.'],
+['Quanto tempo dura cada ciclo de RCP entre as checagens de ritmo?','2 minutos','30 segundos','5 minutos','10 minutos','Ao fim de cada ciclo, analisa-se o ritmo e troca-se quem comprime.'],
+['De quanto em quanto tempo se deve trocar a pessoa que faz as compressões?','A cada 2 minutos (ou antes, se cansar)','A cada 10 minutos','Só no fim da RCP','Nunca','O cansaço reduz a qualidade das compressões.'],
+['Com via aérea avançada (tubo), como fica a ventilação na RCP?','Compressões contínuas e 1 ventilação a cada 6 segundos','30:2 com pausas','1 ventilação a cada 30 segundos','Sem ventilação','Cerca de 10 ventilações por minuto.'],
+['Na PCR em ritmo chocável, quando se faz a adrenalina?','Após o 2º choque, a cada 3 a 5 minutos','Antes do primeiro choque','Só depois de 30 minutos','Nunca','No ritmo chocável, o choque vem primeiro.'],
+['Na PCR em ritmo NÃO chocável, quando se faz a adrenalina?','O quanto antes, e repetir a cada 3 a 5 minutos','Só após o 3º choque','Nunca','Só se o ritmo virar FV','Na AESP e na assistolia não há choque.'],
+['Qual a dose de adrenalina na PCR do adulto?','1 mg IV ou IO a cada 3 a 5 minutos','10 mg em bolus único','0,1 mg a cada 30 minutos','1 g a cada hora','Seguida de flush de SF e elevação do membro.'],
+['Qual a primeira dose de amiodarona na FV/TV sem pulso que não cede?','300 mg','150 mg','30 mg','1 g','A segunda dose é de 150 mg.'],
+['Qual a segunda dose de amiodarona na PCR?','150 mg','300 mg','600 mg','50 mg','A primeira é de 300 mg.'],
+['Qual a alternativa à amiodarona na FV/TV sem pulso refratária?','Lidocaína','Atropina','Adenosina','Dopamina','A lidocaína também é antiarrítmico.'],
+['Qual sinal da capnografia indica que a RCP precisa melhorar?','CO2 expirado abaixo de 10 mmHg','CO2 expirado de 40 mmHg','Saturação de 100%','Pressão arterial alta','Compressões melhores aumentam o CO2 expirado.'],
+['Qual sinal sugere retorno da circulação espontânea (RCE)?','Aumento brusco do CO2 expirado na capnografia','Queda do CO2 expirado para zero','Pupilas dilatadas','Linha reta no monitor','Também: pulso e pressão arterial presentes.'],
+['Segundo as diretrizes AHA 2025, qual acesso é preferido para medicações na PCR?','Venoso; o intraósseo fica para quando o venoso falhar','Intraósseo sempre primeiro','Intramuscular','Pela cânula traqueal','Acesso venoso primeiro.'],
+['Segundo a AHA 2025, a RCP com dispositivo mecânico (compressor automático) deve ser…','Evitada de rotina; usada só em situações específicas','Usada em todos os pacientes','Proibida sempre','Usada só em crianças','Não houve diferença de sobrevida em relação à RCP manual.'],
+['Segundo a AHA 2025, o que se pode fazer com o sutiã da mulher em PCR?','Ajustar a posição em vez de retirá-lo, para colocar as pás','Nunca mexer, mesmo que atrapalhe as pás','Sempre retirar antes de iniciar as compressões','Desfibrilar sobre o sutiã com aro','O objetivo é não atrasar o choque.'],
+['Após cada medicação na PCR, o que a enfermagem deve fazer?','Flush de 20 mL de SF e elevar o membro','Esperar 10 minutos','Aplicar gelo no local','Nada','Ajuda o medicamento a chegar à circulação central.'],
+['No adulto com engasgo grave consciente (AHA 2025), qual a manobra?','Ciclos de 5 golpes nas costas e 5 compressões abdominais','Só compressões abdominais','Só água para beber','Deitar e esperar','Até desobstruir ou a vítima ficar inconsciente.'],
+['Ao analisar o ritmo, por quanto tempo as compressões podem parar?','O mínimo possível, menos de 10 segundos','1 minuto','Até o médico chegar','30 segundos','Cada pausa reduz o fluxo de sangue para o cérebro e o coração.']
 ];
