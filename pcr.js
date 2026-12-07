@@ -62,13 +62,36 @@ const PCR_NAOCHOC=ritmo('Assistolia','Não chocável',[
  ['Causas','é fundamental investigar as causas reversíveis (conhecidas como 5Hs e 5Ts), como hipovolemia, hipóxia ou tamponamento cardíaco.'],
  ['Ação','NÃO chocar. RCP, Adrenalina e tratar a causa base.']],'aesp');
 
+/* 5 Hs e 5 Ts: macetes de Thiago Moreira Chaves; texto explicativo escrito para o EnfBase */
+const causa=(nome,sub,rec,faz)=>`<div class="ritmo"><h4>${nome}${sub?` <span class="rtag noshock">${sub}</span>`:''}</h4><p><b>Como suspeitar:</b> ${rec}</p><p><b>O que fazer:</b> ${faz}</p></div>`;
+const PCR_HT=`<p>Os <b>5 Hs e 5 Ts</b> são as <b>causas reversíveis</b> da parada cardiorrespiratória. Durante a RCP, a equipe deve procurar e tratar essas causas, principalmente nos ritmos não chocáveis (AESP e assistolia), porque sem corrigir a causa o coração dificilmente volta a bater.</p>
+<h3 class="ht-t">5 Hs</h3>
+<div class="macete"><p class="macete-t">Macete</p>
+<p class="mac-big"><span class="mr">Vo</span> <span class="mr">Xi</span> <span class="mr">Te</span> <span class="mr">Ca</span><span class="mr">H</span></p>
+<p>Hipo<span class="mr">Vo</span>lemia, Hipó<span class="mr">xi</span>a, <span class="mr">Te</span>mperatura, Hipo<span class="mr">Ca</span>lemia, Acidose (<span class="mr">H</span>+)</p>
+<p class="mac-tip"><b>Dica:</b> é só colocar <b>"Hipo"</b> antes de cada sílaba, <b>com exceção do "Te" de Temperatura</b>.</p></div>`
++causa('Hipovolemia','H',`perda de sangue ou de líquidos (hemorragia, trauma, sangramento digestivo, desidratação), veias colabadas, história de sangramento antes da parada.`,`repor volume rapidamente (cristaloide aquecido e, se houver sangramento, hemocomponentes) e controlar a fonte do sangramento.`)
++causa('Hipóxia','H',`obstrução da via aérea, broncoaspiração, insuficiência respiratória, tubo mal posicionado ou deslocado.`,`garantir via aérea pérvia e ventilação com oxigênio a 100%; considerar via aérea avançada e confirmar a posição do tubo (capnografia, ausculta, expansão do tórax).`)
++causa('Temperatura (hipotermia)','H',`exposição ao frio, afogamento, temperatura central muito baixa.`,`aquecer o paciente (retirar roupas molhadas, mantas térmicas, soluções aquecidas) e manter a RCP; na hipotermia a reanimação costuma ser mais prolongada.`)
++causa('Hipocalemia (e hipercalemia)','H',`insuficiência renal, paciente em diálise, uso de diuréticos, vômitos ou diarreia intensos; alterações no ECG e no exame de potássio.`,`hipercalemia: gluconato de cálcio 10%, insulina com glicose e bicarbonato, conforme protocolo; hipocalemia: reposição de potássio conforme prescrição.`)
++causa('Acidose (H+)','H',`cetoacidose diabética, insuficiência renal, sepse, parada prolongada; confirmada pela gasometria.`,`ventilação adequada e tratamento da causa; bicarbonato de sódio só em situações específicas (como hipercalemia ou intoxicação por antidepressivos tricíclicos), conforme prescrição.`)
++`<h3 class="ht-t">5 Ts</h3>
+<div class="macete"><p class="macete-t">Macete</p>
+<p class="mac-big"><span class="mr">TEN</span> <span class="mr">TAM</span><span class="mr">TO</span> <span class="mr">TROMBO</span> <span class="mr">TROMBO</span></p>
+<p><span class="mr">Ten</span>são no Tórax, <span class="mr">Tam</span>ponamento Cardíaco, <span class="mr">To</span>xicidade, <span class="mr">Trombo</span>se Coronária, <span class="mr">Trombo</span>se Pulmonar</p></div>`
++causa('Tensão no tórax (pneumotórax hipertensivo)','T',`trauma de tórax, ventilação mecânica, punção de acesso central recente; turgência jugular, murmúrio vesicular abolido de um lado, desvio da traqueia.`,`descompressão imediata do tórax com agulha, seguida de drenagem torácica (pelo médico).`)
++causa('Tamponamento cardíaco','T',`trauma no tórax, pós-operatório de cirurgia cardíaca, derrame pericárdico conhecido; turgência jugular; o ultrassom à beira do leito ajuda a confirmar.`,`pericardiocentese (punção do pericárdio, pelo médico) ou abordagem cirúrgica.`)
++causa('Toxicidade (intoxicação)','T',`história de ingestão de medicamentos ou drogas, overdose de opioides, frascos ou cartelas vazias, relato da família.`,`usar o antídoto específico quando houver (ex.: naloxona nos opioides) e acionar o CIATox (0800 722 6001); algumas intoxicações exigem RCP prolongada.`)
++causa('Trombose coronária (infarto)','T',`dor no peito antes da parada, alterações no ECG, fatores de risco cardiovascular.`,`após o retorno da circulação, encaminhar para reperfusão (cateterismo ou trombolítico), conforme protocolo.`)
++causa('Trombose pulmonar (TEP)','T',`imobilização prolongada, pós-operatório, trombose venosa profunda, câncer, uso de anticoncepcional; falta de ar súbita antes da parada.`,`quando o TEP é suspeito ou confirmado, a equipe pode usar trombolítico durante a RCP, conforme protocolo.`);
+
 /* tópicos: [título, descrição, conteúdo (vazio = em breve), aberto] */
 const PCR_TOPICS=[
  ['Os 4 ritmos de PCR','Chocáveis e não chocáveis, com o macete para não esquecer.',PCR_INTRO+PCR_GRUPOS,true],
  ['Ritmos chocáveis','Fibrilação ventricular (FV) e taquicardia ventricular sem pulso (TVSP).',PCR_CHOC],
  ['Ritmos não chocáveis','Assistolia (com o Protocolo CAGADA) e atividade elétrica sem pulso (AESP).',PCR_NAOCHOC],
+ ['5 Hs e 5 Ts','As causas reversíveis da parada cardíaca, com os macetes Vo Xi Te CaH e TEN TAMTO TROMBO TROMBO.',PCR_HT],
  ['Algoritmo da PCR no adulto','Sequência do atendimento: reconhecimento, RCP de alta qualidade, desfibrilação e medicamentos.',''],
- ['5 Hs e 5 Ts','As causas reversíveis da parada cardíaca e como tratar cada uma.',''],
  ['Bradiarritmias','Bradicardia sinusal e bloqueios atrioventriculares: sinais de instabilidade e tratamento.',''],
  ['Taquiarritmias','Taquicardia supraventricular, fibrilação e flutter atrial, taquicardia ventricular com pulso.',''],
  ['Medicamentos da PCR','Adrenalina, amiodarona, lidocaína e outros: doses e momentos de uso.',''],
@@ -120,5 +143,28 @@ const PCR_Q=[
 ['O paciente não tem pulso e o monitor mostra este traçado. Qual o ritmo?','AESP (atividade elétrica sem pulso)','Ritmo sinusal normal, sem necessidade de RCP','Fibrilação ventricular','Taquicardia ventricular sem pulso','Ritmo organizado sem pulso é AESP: RCP, adrenalina e tratar a causa.','aesp'],
 ['Este ritmo, em um paciente sem pulso, deve receber choque?','Sim: é fibrilação ventricular, ritmo chocável','Não: é assistolia','Não: é AESP','Não: nunca se dá choque na PCR','Desfibrilação imediata + RCP.','fv'],
 ['Este ritmo deve receber choque?','Não: é assistolia, ritmo não chocável','Sim: é fibrilação ventricular','Sim: é TV sem pulso','Sim, sempre que não houver pulso','Na assistolia: RCP e adrenalina, sem choque.','assist'],
-['Paciente sem pulso com este traçado no monitor. Qual a conduta?','Desfibrilação imediata + RCP + adrenalina + amiodarona','RCP e adrenalina, sem choque','Atropina','Aguardar o ritmo melhorar','É TV sem pulso: ritmo chocável.','tv']
+['Paciente sem pulso com este traçado no monitor. Qual a conduta?','Desfibrilação imediata + RCP + adrenalina + amiodarona','RCP e adrenalina, sem choque','Atropina','Aguardar o ritmo melhorar','É TV sem pulso: ritmo chocável.','tv'],
+['O que são os 5 Hs e 5 Ts?','As causas reversíveis da parada cardiorrespiratória','Os ritmos chocáveis','As doses de adrenalina','Os passos do Protocolo CAGADA','Devem ser procurados e tratados durante a RCP.'],
+['Em quais ritmos é especialmente importante procurar os 5 Hs e 5 Ts?','Nos não chocáveis: AESP e assistolia','Só na fibrilação ventricular','Só na taquicardia ventricular sem pulso','Em nenhum ritmo','Sem tratar a causa, o coração dificilmente volta.'],
+['No macete "Vo Xi Te CaH", o que significa "Vo"?','Hipovolemia','Hipóxia','Volume de ar corrente','Vômito','Regra: coloque "Hipo" antes: Hipo + Volemia.'],
+['No macete "Vo Xi Te CaH", o que significa "Xi"?','Hipóxia','Hipovolemia','Toxicidade','Hipoglicemia','Hipo + xia = Hipóxia.'],
+['No macete "Vo Xi Te CaH", o que significa "Te"?','Temperatura (hipotermia)','Tamponamento','Tensão no tórax','Tétano','É a exceção da regra do "Hipo".'],
+['No macete "Vo Xi Te CaH", o que significa "Ca"?','Hipocalemia (alteração do potássio)','Hipocalcemia apenas','Cateter','Câncer','Hipo + Calemia. A hipercalemia também é causa.'],
+['No macete "Vo Xi Te CaH", o que significa o "H"?','Acidose (íons H+)','Hemorragia','Hipertensão','Hiperglicemia','O H+ é o hidrogênio da acidose.'],
+['Qual a regra do macete dos 5 Hs?','Colocar "Hipo" antes de cada sílaba, com exceção do "Te" de Temperatura','Colocar "Hiper" antes de tudo','Ler de trás para frente','Trocar o H por T','Vo → Hipovolemia; Xi → Hipóxia; Ca → Hipocalemia.'],
+['No macete "TEN TAMTO TROMBO TROMBO", o que significa "TEN"?','Tensão no tórax (pneumotórax hipertensivo)','Tamponamento cardíaco','Temperatura','Tétano','"Ten" de Tensão.'],
+['No macete "TEN TAMTO TROMBO TROMBO", o que significa "TAMTO"?','Tamponamento cardíaco e Toxicidade','Taquicardia e Torsades','Tensão e Temperatura','Tamponamento e Trombose','TAM = Tamponamento; TO = Toxicidade.'],
+['Por que "TROMBO" aparece duas vezes no macete dos 5 Ts?','Trombose coronária e trombose pulmonar','Para lembrar duas doses de trombolítico','Porque é a causa mais rara','Por erro de digitação','Infarto e TEP.'],
+['Quais são os 5 Ts?','Tensão no tórax, tamponamento, toxicidade, trombose coronária e trombose pulmonar','Taquicardia, temperatura, tétano, tórax e trauma','Tosse, tremor, taquipneia, tontura e torpor','Tubo, traqueia, tórax, temperatura e tônus','Macete: TEN TAMTO TROMBO TROMBO.'],
+['Quais são os 5 Hs?','Hipovolemia, hipóxia, temperatura (hipotermia), hipocalemia e acidose (H+)','Hipertensão, hiperglicemia, hipertermia, hemorragia e hepatite','Hipoglicemia, hipotensão, hérnia, hidrocefalia e herpes','Hemólise, hematúria, hemoptise, hematêmese e hipóxia','Macete: Vo Xi Te CaH.'],
+['Qual a conduta na hipovolemia durante a PCR?','Repor volume rapidamente e controlar o sangramento','Restringir líquidos','Dar diurético','Aplicar choque','Cristaloide e, se sangramento, hemocomponentes.'],
+['Qual a conduta na hipóxia durante a PCR?','Garantir via aérea e ventilar com oxigênio a 100%','Reduzir o oxigênio','Dar adenosina','Esperar o paciente acordar','Confirmar a posição do tubo também é essencial.'],
+['Qual a conduta na hipotermia durante a PCR?','Aquecer o paciente e manter a RCP','Resfriar ainda mais','Suspender a RCP logo','Dar diurético','A RCP costuma ser mais prolongada.'],
+['Na PCR por hipercalemia, qual medicamento protege o coração?','Gluconato de cálcio 10%','Cloreto de potássio','Atropina','Furosemida em bolus','Também se usa insulina com glicose e bicarbonato.'],
+['Qual sinal sugere pneumotórax hipertensivo (tensão no tórax)?','Turgência jugular, murmúrio abolido de um lado e desvio da traqueia','Febre e tosse','Pupilas pequenas','Abdome distendido','Tratamento: descompressão com agulha e drenagem.'],
+['Qual o tratamento do pneumotórax hipertensivo?','Descompressão do tórax com agulha e drenagem torácica','Pericardiocentese','Trombolítico','Bicarbonato','É feito pelo médico, com urgência.'],
+['Qual o tratamento do tamponamento cardíaco?','Pericardiocentese','Drenagem do tórax','Trombolítico','Desfibrilação','Punção do pericárdio para retirar o líquido.'],
+['Na PCR por intoxicação por opioides, qual antídoto pode ser usado?','Naloxona','Flumazenil','Atropina','Vitamina K','Acione também o CIATox.'],
+['Na PCR por TEP (trombose pulmonar) suspeita ou confirmada, o que a equipe pode usar durante a RCP?','Trombolítico, conforme protocolo','Heparina SC apenas','Furosemida','Nenhum medicamento','O trombolítico pode dissolver o trombo pulmonar.'],
+['Qual fator aumenta o risco de PCR por trombose pulmonar (TEP)?','Imobilização prolongada e pós-operatório','Hidratação adequada','Caminhar após cirurgia','Ter pressão normal','Também trombose venosa profunda, câncer e anticoncepcional.']
 ];
