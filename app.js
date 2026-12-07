@@ -265,18 +265,11 @@ function renderHome(){
 }
 
 /* ---------- PCR e Arritmias (estrutura; conteúdo em breve) ---------- */
-const PCR_TOPICS=[
- ['Algoritmo da PCR no adulto','Sequência do atendimento: reconhecimento, RCP de alta qualidade, desfibrilação e medicamentos.'],
- ['5 Hs e 5 Ts','As causas reversíveis da parada cardíaca e como tratar cada uma.'],
- ['Ritmos chocáveis','Fibrilação ventricular (FV) e taquicardia ventricular sem pulso (TVSP).'],
- ['Ritmos não chocáveis','Atividade elétrica sem pulso (AESP) e assistolia.'],
- ['Bradiarritmias','Bradicardia sinusal e bloqueios atrioventriculares: sinais de instabilidade e tratamento.'],
- ['Taquiarritmias','Taquicardia supraventricular, fibrilação e flutter atrial, taquicardia ventricular com pulso.'],
- ['Medicamentos da PCR','Adrenalina, amiodarona, lidocaína e outros: doses e momentos de uso.'],
- ['Cuidados pós-PCR','O que fazer depois do retorno da circulação espontânea.']
-];
 function renderPcr(){
-  $('#pcr-list').innerHTML=PCR_TOPICS.map(([t,d])=>`<div class="pcr-topic"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2-5 3 10 3-8 2 3h6"/></svg></span><div><h3>${t}</h3><p>${d}</p><span class="soon">Conteúdo em breve</span></div></div>`).join('');
+  const ic='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2-5 3 10 3-8 2 3h6"/></svg>';
+  $('#pcr-list').innerHTML=PCR_TOPICS.map(([t,d,html,open])=>html
+    ?`<details class="pcr-topic pcr-has"${open?' open':''}><summary><span class="ic">${ic}</span><span class="pt"><b>${t}</b><small>${d}</small></span><span class="chev" aria-hidden="true">▾</span></summary><div class="pcr-body">${html}</div></details>`
+    :`<div class="pcr-topic"><span class="ic">${ic}</span><div><h3>${t}</h3><p>${d}</p><span class="soon">Conteúdo em breve</span></div></div>`).join('');
 }
 
 

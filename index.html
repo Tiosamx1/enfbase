@@ -307,6 +307,30 @@ body.no-tabs main{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .pcr-topic .ic{flex:none;width:40px;height:40px;border-radius:12px;background:var(--bad-soft);color:var(--bad);display:flex;align-items:center;justify-content:center}
 .pcr-topic h3{margin:0 0 4px;font-size:16px}.pcr-topic p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
 .pcr-topic .soon{display:inline-block;margin-top:8px;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--surface-2,var(--accent-soft));color:var(--muted);border:1px solid var(--line)}
+details.pcr-topic{display:block;padding:0}
+.pcr-topic summary{display:flex;gap:12px;align-items:flex-start;padding:14px;cursor:pointer;list-style:none}
+.pcr-topic summary::-webkit-details-marker{display:none}
+.pcr-topic .pt{flex:1}.pcr-topic .pt b{display:block;font-size:16px;margin-bottom:3px}.pcr-topic .pt small{display:block;color:var(--muted);font-size:14px;line-height:1.45}
+.pcr-topic .chev{color:var(--muted);transition:transform .2s}.pcr-topic[open] .chev{transform:rotate(180deg)}
+.pcr-body{padding:0 14px 16px;border-top:1px solid var(--line)}
+.pcr-body,.pcr-body p,.pcr-body li{color:var(--ink)}
+.pcr-body p{line-height:1.6;margin:12px 0 0;font-size:15px}
+.pcr-groups{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.pcr-g{border-radius:12px;padding:10px 12px;border:1px solid var(--line)}
+.pcr-g h4{margin:0 0 6px;font-size:14.5px}.pcr-g ul{margin:0;padding-left:18px}.pcr-g li{margin:3px 0;line-height:1.4;font-size:14.5px}
+.pcr-g.shock{background:var(--bad-soft)}.pcr-g.shock h4{color:var(--bad)}
+.pcr-g.noshock{background:var(--accent-soft)}.pcr-g.noshock h4{color:var(--accent)}
+.macete{margin-top:14px;border:2px dashed var(--bad);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.macete p{margin:4px 0;font-size:17px}.macete .macete-t{text-align:center;font-size:20px;margin:0 0 8px}
+.macete .mr{color:#d62b2b;font-weight:800}
+@media (prefers-color-scheme: dark){.macete .mr{color:#ff6b6b}}
+.ritmo{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.ritmo h4{margin:0 0 4px;font-size:15.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ritmo p{margin:8px 0 0!important}
+.rtag{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px}
+.rtag.shock{background:var(--bad-soft);color:var(--bad)}.rtag.noshock{background:var(--accent-soft);color:var(--accent)}
+.cagada{margin-top:14px;padding:12px 14px;border-left:4px solid var(--alert);background:var(--alert-soft);border-radius:0 12px 12px 0}
+.cagada p{margin:0!important}.cagada ol{margin:10px 0 0;padding-left:20px}.cagada li{margin:6px 0;line-height:1.5}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px))}
 .tabbar .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
 .tab{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 8px;font-size:11.5px;font-weight:600;color:var(--muted)}
@@ -560,6 +584,7 @@ body.no-tabs main{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 <script src="/glos6.js"></script>
 <script src="/glos7.js"></script>
 <script src="/instr.js"></script>
+<script src="/pcr.js"></script>
 <script src="/app.js"></script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}</script>
 </body>
