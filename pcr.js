@@ -326,6 +326,88 @@ const PCR_POS=`<p>O <b>retorno da circulação espontânea (RCE)</b> não é o f
 </ul>`
 +fonte('Fontes: AHA 2025, Parte 11 (Cuidados Pós-PCR) e ERC/ESICM 2025 (Cuidados Pós-Ressuscitação). Metas para adultos; siga sempre a prescrição e o protocolo da instituição.');
 
+/* ===== Monitorização cardíaca: posição dos eletrodos (desenhos do EnfBase) ===== */
+const ELETRO={
+ aha:[['RA','#ffffff','#1d2b36',74,80],['LA','#222222','#ffffff',204,80],['V','#8b5a2b','#ffffff',112,142],['RL','#2e9e4f','#ffffff',78,232],['LL','#d62b2b','#ffffff',202,232]],
+ iec:[['R','#d62b2b','#ffffff',74,80],['L','#f2c200','#1d2b36',204,80],['C','#ffffff','#1d2b36',112,142],['N','#222222','#ffffff',78,232],['F','#2e9e4f','#ffffff',202,232]]
+};
+function torsoSvg(kind){
+  const real=kind==='real';const set=ELETRO[real?'aha':kind];
+  let pos=set.map(e=>e.slice());
+  let extra='';
+  if(real){ // tórax "imperfeito": curativo e dreno no lugar dos eletrodos
+    extra+=`<rect x="184" y="66" width="42" height="30" rx="5" fill="#fff" stroke="#b9a58c" stroke-width="2" stroke-dasharray="3 2"/><text x="205" y="85" font-size="9" text-anchor="middle" fill="#7a6a55">curativo</text>`
+      +`<path d="M70 222 Q60 250 40 268" stroke="#7a8fa0" stroke-width="5" fill="none" stroke-linecap="round"/><text x="52" y="214" font-size="9" fill="#5b6b78">dreno</text>`;
+    pos[1][3]=214;pos[1][4]=50;   // LA vai para o ombro
+    pos[3][3]=92;pos[3][4]=262;   // RL desce e se afasta do dreno
+    pos[4][3]=206;pos[4][4]=256;
+  }
+  const xs=[pos[0],pos[1],pos[4],pos[3]];
+  const frame=`<path d="M${xs.map(p=>p[3]+' '+p[4]).join(' L')} Z" fill="none" stroke="#2f7fd6" stroke-width="2" stroke-dasharray="6 4" opacity=".8"/>`;
+  const el=pos.map(([t,f,c,x,y])=>`<g><circle cx="${x}" cy="${y}" r="14" fill="${f}" stroke="#1d2b36" stroke-width="1.6"/><text x="${x}" y="${y+4}" font-size="${t.length>1?10:12}" font-weight="700" text-anchor="middle" fill="${c}">${t}</text></g>`).join('');
+  return `<svg class="torso" viewBox="0 0 260 300" role="img" aria-label="Posição dos eletrodos no tórax">
+<rect width="260" height="300" fill="#f6f9fc"/>
+<path d="M112 6 L112 30 L62 42 Q30 52 28 86 L40 298 L220 298 L232 86 Q230 52 198 42 L148 30 L148 6" fill="#f3dccb" stroke="#c49a7c" stroke-width="2"/>
+<path d="M74 60 Q102 68 124 62 M136 62 Q158 68 186 60" stroke="#c49a7c" stroke-width="3" fill="none" stroke-linecap="round"/>
+<rect x="122" y="64" width="16" height="112" rx="7" fill="#ecc9b2" stroke="#c49a7c"/>
+<path d="M60 112 Q95 124 122 116 M138 116 Q165 124 200 112 M58 146 Q95 160 122 150 M138 150 Q165 160 202 146 M60 180 Q95 194 122 184 M138 184 Q165 194 200 180" stroke="#dcb69c" stroke-width="1.5" fill="none"/>
+<path d="M62 212 Q130 252 198 212" stroke="#c49a7c" stroke-width="2" fill="none"/>
+<path d="M150 118 C168 104 202 118 190 156 C184 172 170 184 158 196 C140 186 124 168 126 146 C127 132 138 120 150 118 Z" fill="#e5606d" opacity=".85" stroke="#b83a48" stroke-width="1.5"/>
+${extra}${frame}${el}
+<text x="10" y="294" font-size="9.5" fill="#5b6b78">◀ direita do paciente</text><text x="250" y="294" font-size="9.5" fill="#5b6b78" text-anchor="end">esquerda ▶</text>
+</svg>`;
+}
+const leg=(rows)=>`<ul class="mon-leg">${rows.map(([c,b,t])=>`<li><span class="dot" style="background:${c}"></span><span><b>${b}</b> ${t}</span></li>`).join('')}</ul>`;
+const PCR_MON=`<p>A <b>monitorização cardíaca</b> mostra o ritmo do coração em tempo real no monitor multiparamétrico. É ela que permite reconhecer uma arritmia ou uma PCR na hora. Com 5 eletrodos, o monitor mostra várias derivações; a mais usada para acompanhar o ritmo é a <b>DII</b>.</p>
+<h3 class="ht-t">Como montar</h3>
+<ol class="alg-list">
+<li>Explique ao paciente o que vai fazer e higienize as mãos.</li>
+<li>Prepare a pele: limpe com gaze (água e sabão ou SF), <b>seque bem</b> e, se tiver muito pelo, faça tricotomia só no local. Pele oleosa ou suada faz o eletrodo descolar.</li>
+<li>Confira se o gel do eletrodo não está seco e conecte os cabos <b>antes</b> de colar (assim você não aperta o tórax do paciente).</li>
+<li>Cole os eletrodos nas posições abaixo, evitando <b>ossos</b> e <b>músculos grandes</b> (geram interferência).</li>
+<li>Ligue o monitor, escolha a derivação (DII), confira se o traçado está nítido e <b>ajuste os alarmes</b> (limites de FC) conforme o paciente.</li>
+</ol>
+<h3 class="ht-t">Padrão americano (AHA)</h3>
+<div class="mon-fig">${torsoSvg('aha')}
+<pre class="mon-esq">RA  ·  LA
+   V
+RL  ·  LL</pre>
+${leg([['#ffffff','RA','(<i>right arm</i>), branco: abaixo da clavícula direita.'],['#222222','LA','(<i>left arm</i>), preto: abaixo da clavícula esquerda.'],['#2e9e4f','RL','(<i>right leg</i>), verde: parte de baixo do tórax, à direita (é o "terra").'],['#d62b2b','LL','(<i>left leg</i>), vermelho: parte de baixo do tórax, à esquerda.'],['#8b5a2b','V','marrom: eletrodo do peito; para monitorizar, em geral na posição de V1 (4º espaço intercostal, à direita do esterno).']])}</div>
+<div class="macete"><p class="macete-t"><b>Macete do padrão americano</b></p>
+<p><b>À direita:</b> <span class="mr">nuvem</span> (branco) em cima da <span class="mr">grama</span> (verde).</p>
+<p><b>À esquerda:</b> <span class="mr">fumaça</span> (preto) em cima do <span class="mr">fogo</span> (vermelho).</p>
+<p><b>No meio:</b> o <span class="mr">marrom</span> no peito.</p></div>
+<h3 class="ht-t">Padrão europeu (IEC)</h3>
+<div class="mon-fig">${torsoSvg('iec')}
+<pre class="mon-esq">R  ·  L
+   C
+N  ·  F</pre>
+${leg([['#d62b2b','R','(<i>right</i>), vermelho: abaixo da clavícula direita.'],['#f2c200','L','(<i>left</i>), amarelo: abaixo da clavícula esquerda.'],['#222222','N','(<i>neutral</i>), preto: parte de baixo do tórax, à direita (é o "terra").'],['#2e9e4f','F','(<i>foot</i>), verde: parte de baixo do tórax, à esquerda.'],['#ffffff','C','(<i>chest</i>), branco: eletrodo do peito, na mesma posição do V.']])}</div>
+<div class="macete"><p class="macete-t"><b>Macete do padrão europeu: o semáforo</b></p>
+<p>Comece no ombro direito e siga em sentido horário: <span class="mr">vermelho</span> (R) → <span class="mr">amarelo</span> (L) → <span class="mr">verde</span> (F), como um <b>semáforo</b>.</p>
+<p>O <b>preto</b> (N) fica embaixo à direita e o <b>branco</b> (C) no peito.</p></div>
+<div class="cagada"><p><b>Atenção:</b> os dois padrões usam as <b>mesmas posições</b>; o que muda são as <b>letras e as cores</b>. Antes de montar, veja qual padrão está escrito nos cabos do monitor do seu setor. Trocar as cores entre os padrões inverte as derivações e deixa o traçado errado.</p></div>
+<h3 class="ht-t">Com 3 eletrodos</h3>
+<p>Muitos monitores usam só 3 cabos: <b>RA</b> (branco), <b>LA</b> (preto) e <b>LL</b> (vermelho), nas mesmas posições do padrão americano (no europeu: R vermelho, L amarelo e F verde). Já dá para ver DI, DII e DIII.</p>
+<h3 class="ht-t">Não precisa ser perfeccionista</h3>
+<p>Na vida real, <b>nem sempre o tórax vai estar livre</b>: tem curativo, dreno, queimadura, cicatriz de cirurgia, marca-passo, pás do desfibrilador, mamas grandes, tórax muito peludo ou o paciente agitado. Tudo bem mover os eletrodos.</p>
+<p><b>A intenção é sempre enquadrar o coração</b>: os eletrodos de cima ficam <b>acima</b> do coração, os de baixo ficam <b>abaixo</b>, os da direita no lado <b>direito</b> e os da esquerda no lado <b>esquerdo</b>. Mantendo esse "quadro" em volta do coração (a linha azul tracejada dos desenhos), o monitor mostra o ritmo corretamente.</p>
+<div class="mon-fig">${torsoSvg('real')}
+<p class="ecg-d" style="margin-top:8px!important">Exemplo: com um curativo embaixo da clavícula esquerda e um dreno à direita, o LA foi para o ombro esquerdo e os eletrodos de baixo foram afastados. O coração continua <b>dentro do quadro</b>.</p></div>
+<ul class="alg-list">
+<li><b>Não cole</b> sobre ferida, curativo, osso, cicatriz recente ou local onde vão as pás do desfibrilador.</li>
+<li>Mantenha <b>cada eletrodo no seu lado</b>: não passe um da direita para a esquerda.</li>
+<li>Monitor serve para <b>ver o ritmo</b>. Para diagnóstico (por exemplo, infarto), é preciso o <b>ECG de 12 derivações</b>, com as posições exatas.</li>
+</ul>
+<h3 class="ht-t">Cuidados de enfermagem</h3>
+<ul class="alg-list">
+<li>Traçado tremido ou "linha reta"? Antes de pensar em PCR, <b>olhe o paciente</b> e confira eletrodos e cabos: eletrodo solto também dá linha reta.</li>
+<li>Troque os eletrodos conforme o protocolo da instituição (em geral a cada 24 horas, ou antes se descolarem ou perderem o gel) e observe a pele.</li>
+<li><b>Nunca desligue os alarmes</b>; ajuste os limites ao paciente e responda a cada alarme.</li>
+<li>Registre o ritmo e intercorrências; imprima ou salve o traçado quando houver alteração.</li>
+</ul>`
++fonte('Desenhos do EnfBase. Cores conforme os padrões AHA (Estados Unidos) e IEC (Europa) usados nos cabos de monitores; siga o manual do equipamento e o protocolo da instituição.');
+
 /* tópicos: [título, descrição, conteúdo (vazio = em breve), aberto] */
 const PCR_TOPICS=[
  ['Os 4 ritmos de PCR','Chocáveis e não chocáveis, com o macete para não esquecer.',PCR_INTRO+PCR_GRUPOS,true],
@@ -346,7 +428,8 @@ const ECG_RITMOS=[
  ['assist','Assistolia','Não chocável','Linha reta: ausência de atividade elétrica. Confirme pelo Protocolo CAGADA.']
 ];
 const PCR_ECG=`<p>Veja como cada ritmo aparece no monitor (traçados ilustrativos):</p>`+ECG_RITMOS.map(([k,n,t,d])=>`<figure class="ecg-fig"><figcaption><b>${n}</b> <span class="rtag ${t==='Chocável'?'shock':'noshock'}">${t}</span></figcaption>${ecgSvg(k)}<p class="ecg-d">${d}</p></figure>`).join('');
-PCR_TOPICS.splice(1,0,['Como os ritmos aparecem no monitor','Traçado de cada ritmo de PCR lado a lado, para reconhecer no monitor.',PCR_ECG]);
+PCR_TOPICS.unshift(['Monitorização cardíaca','Como montar o monitor, posição dos eletrodos nos padrões americano e europeu, e como adaptar quando o tórax não é perfeito.',PCR_MON]);
+PCR_TOPICS.splice(2,0,['Como os ritmos aparecem no monitor','Traçado de cada ritmo de PCR lado a lado, para reconhecer no monitor.',PCR_ECG]);
 
 /* Quiz da aba PCR e Arritmias: [pergunta, certa, errada1, errada2, errada3, explicação, traçado opcional] */
 const PCR_Q=[
@@ -479,5 +562,20 @@ const PCR_Q=[
 ['Quando avaliar o prognóstico neurológico após a PCR?','Não antes de cerca de 72 horas após a normotermia, com vários exames','Na primeira hora','Logo após o RCE, pelas pupilas apenas','Nunca','Avaliar cedo demais pode levar a conclusões erradas.'],
 ['Qual cuidado de enfermagem é importante no controle de temperatura?','Observar e relatar tremores','Cobrir o paciente com vários cobertores','Suspender a monitorização','Desligar o termômetro','Tremores aumentam o consumo de oxigênio.'],
 ['Segundo a AHA 2025, o que o paciente deve receber antes da alta após uma PCR?','Avaliação física, cognitiva e emocional e reabilitação','Nenhuma orientação','Só uma receita','Alta sem consulta de retorno','Ansiedade, depressão e estresse pós-traumático são comuns.'],
-['Por que o carrinho de emergência deve ficar próximo no pós-PCR?','O risco de nova parada é alto nas primeiras horas','Para guardar os pertences do paciente','Porque é obrigatório na enfermaria toda','Para servir de mesa de apoio','Pás e drogas devem estar prontas.']
+['Por que o carrinho de emergência deve ficar próximo no pós-PCR?','O risco de nova parada é alto nas primeiras horas','Para guardar os pertences do paciente','Porque é obrigatório na enfermaria toda','Para servir de mesa de apoio','Pás e drogas devem estar prontas.'],
+/* Monitorização */
+['No padrão americano (AHA), qual a cor do eletrodo RA?','Branco','Preto','Vermelho','Verde','RA = braço direito, abaixo da clavícula direita.'],
+['No padrão americano (AHA), onde vai o eletrodo preto (LA)?','Abaixo da clavícula esquerda','Abaixo da clavícula direita','Na parte de baixo do tórax, à direita','No centro do peito','Macete: fumaça (preto) em cima do fogo (vermelho), à esquerda.'],
+['No padrão americano, qual o macete das cores?','Nuvem (branco) sobre a grama (verde) à direita; fumaça (preto) sobre o fogo (vermelho) à esquerda','Semáforo no sentido horário','Todos os eletrodos são brancos','Vermelho em cima e verde embaixo dos dois lados','O marrom (V) fica no peito.'],
+['No padrão europeu (IEC), qual a cor do eletrodo R?','Vermelho','Branco','Preto','Amarelo','R (right): abaixo da clavícula direita.'],
+['No padrão europeu (IEC), qual a sequência do macete do semáforo?','Vermelho (R), amarelo (L) e verde (F) em sentido horário','Verde, amarelo e vermelho de baixo para cima','Branco, preto e vermelho','Azul, amarelo e verde','O preto (N) fica embaixo à direita e o branco (C) no peito.'],
+['O que é o eletrodo N do padrão europeu?','O neutro (terra), embaixo à direita, equivalente ao RL americano','O eletrodo do peito','O eletrodo do braço esquerdo','Um eletrodo que vai na perna esquerda','N = neutral; F = foot (perna esquerda).'],
+['Qual a diferença entre o padrão americano e o europeu?','As posições são as mesmas; mudam as letras e as cores','As posições são totalmente diferentes','O europeu usa 12 eletrodos','O americano não tem eletrodo no peito','Veja qual padrão está escrito nos cabos do seu monitor.'],
+['Qual a principal intenção ao posicionar os eletrodos quando o tórax não é "perfeito"?','Enquadrar o coração, mantendo cada eletrodo no seu lado','Colocar todos os eletrodos juntos no centro','Colar sobre o curativo mesmo assim','Desistir da monitorização','Os de cima acima do coração, os de baixo abaixo, direita na direita e esquerda na esquerda.'],
+['O paciente tem um curativo exatamente onde iria o eletrodo LA. O que fazer?','Mover o LA para perto (por exemplo, o ombro esquerdo), mantendo o coração enquadrado','Colar o LA sobre o curativo','Colar o LA no lado direito','Não monitorizar','A monitorização não precisa ser perfeccionista.'],
+['Qual derivação é a mais usada para acompanhar o ritmo no monitor?','DII','aVR','V6','DIII apenas em crianças','A DII mostra bem a onda P e o QRS.'],
+['O monitor mostra linha reta. Qual a primeira atitude?','Olhar o paciente e checar pulso, eletrodos e cabos','Desfibrilar imediatamente','Desligar o alarme','Trocar o monitor sem olhar o paciente','Eletrodo solto também dá linha reta (ver Protocolo CAGADA).'],
+['Por que secar bem a pele antes de colar os eletrodos?','Pele úmida ou oleosa faz o eletrodo descolar e gera interferência','Para o eletrodo esquentar','Porque o gel só funciona molhado','Não precisa secar','Se tiver muito pelo, faça tricotomia só no local.'],
+['Com 3 eletrodos no padrão americano, quais são usados?','RA (branco), LA (preto) e LL (vermelho)','RL, V e LL','Só os eletrodos do peito','RA, RL e V','Já permite ver DI, DII e DIII.'],
+['A monitorização cardíaca substitui o ECG de 12 derivações para diagnosticar infarto?','Não; o monitor serve para ver o ritmo','Sim, sempre','Sim, se usar 5 eletrodos','Sim, no padrão europeu','O diagnóstico precisa do ECG de 12 derivações.']
 ];
