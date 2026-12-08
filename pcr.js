@@ -336,11 +336,11 @@ function torsoSvg(kind){
   let pos=set.map(e=>e.slice());
   let extra='';
   if(real){ // tórax "imperfeito": curativo e dreno no lugar dos eletrodos
-    extra+=`<rect x="184" y="66" width="42" height="30" rx="5" fill="#fff" stroke="#b9a58c" stroke-width="2" stroke-dasharray="3 2"/><text x="205" y="85" font-size="9" text-anchor="middle" fill="#7a6a55">curativo</text>`
+    extra+=`<rect x="146" y="70" width="42" height="30" rx="5" fill="#fff" stroke="#b9a58c" stroke-width="2" stroke-dasharray="3 2"/><text x="167" y="89" font-size="9" text-anchor="middle" fill="#7a6a55">curativo</text>`
       +`<path d="M70 222 Q60 250 40 268" stroke="#7a8fa0" stroke-width="5" fill="none" stroke-linecap="round"/><text x="52" y="214" font-size="9" fill="#5b6b78">dreno</text>`;
-    pos[1][3]=214;pos[1][4]=50;   // LA vai para o ombro
-    pos[3][3]=92;pos[3][4]=262;   // RL desce e se afasta do dreno
-    pos[4][3]=206;pos[4][4]=256;
+    pos[0][3]=60;pos[0][4]=82;pos[1][3]=206;pos[1][4]=82;   // os dois de cima vão juntos para fora, paralelos
+    pos[3][3]=86;pos[3][4]=262;   // os dois de baixo descem juntos, paralelos
+    pos[4][3]=204;pos[4][4]=262;
   }
   const xs=[pos[0],pos[1],pos[4],pos[3]];
   const frame=`<path d="M${xs.map(p=>p[3]+' '+p[4]).join(' L')} Z" fill="none" stroke="#2f7fd6" stroke-width="2" stroke-dasharray="6 4" opacity=".8"/>`;
@@ -353,7 +353,7 @@ function torsoSvg(kind){
 <path d="M60 112 Q95 124 122 116 M138 116 Q165 124 200 112 M58 146 Q95 160 122 150 M138 150 Q165 160 202 146 M60 180 Q95 194 122 184 M138 184 Q165 194 200 180" stroke="#dcb69c" stroke-width="1.5" fill="none"/>
 <path d="M62 212 Q130 252 198 212" stroke="#c49a7c" stroke-width="2" fill="none"/>
 <path d="M150 118 C168 104 202 118 190 156 C184 172 170 184 158 196 C140 186 124 168 126 146 C127 132 138 120 150 118 Z" fill="#e5606d" opacity=".85" stroke="#b83a48" stroke-width="1.5"/>
-${extra}${frame}${el}
+${frame}${extra}${el}
 <text x="10" y="294" font-size="9.5" fill="#5b6b78">◀ direita do paciente</text><text x="250" y="294" font-size="9.5" fill="#5b6b78" text-anchor="end">esquerda ▶</text>
 </svg>`;
 }
@@ -394,10 +394,11 @@ ${leg([['#d62b2b','R','(<i>right</i>), vermelho: abaixo da clavícula direita.']
 <p>Na vida real, <b>nem sempre o tórax vai estar livre</b>: tem curativo, dreno, queimadura, cicatriz de cirurgia, marca-passo, pás do desfibrilador, mamas grandes, tórax muito peludo ou o paciente agitado. Tudo bem mover os eletrodos.</p>
 <p><b>A intenção é sempre enquadrar o coração</b>: os eletrodos de cima ficam <b>acima</b> do coração, os de baixo ficam <b>abaixo</b>, os da direita no lado <b>direito</b> e os da esquerda no lado <b>esquerdo</b>. Mantendo esse "quadro" em volta do coração (a linha azul tracejada dos desenhos), o monitor mostra o ritmo corretamente.</p>
 <div class="mon-fig">${torsoSvg('real')}
-<p class="ecg-d" style="margin-top:8px!important">Exemplo: com um curativo embaixo da clavícula esquerda e um dreno à direita, o LA foi para o ombro esquerdo e os eletrodos de baixo foram afastados. O coração continua <b>dentro do quadro</b>.</p></div>
+<p class="ecg-d" style="margin-top:8px!important">Exemplo: com um curativo embaixo da clavícula esquerda e um dreno à direita, os dois eletrodos de cima foram juntos mais para fora (perto dos ombros) e os dois de baixo desceram juntos, <b>sempre um paralelo ao outro</b> (na mesma altura). O coração continua <b>dentro do quadro</b>.</p></div>
 <ul class="alg-list">
 <li><b>Não cole</b> sobre ferida, curativo, osso, cicatriz recente ou local onde vão as pás do desfibrilador.</li>
 <li>Mantenha <b>cada eletrodo no seu lado</b>: não passe um da direita para a esquerda.</li>
+<li>Se precisar mudar um eletrodo de lugar, <b>mude também o par dele</b>, para que fiquem <b>paralelos</b> (os dois de cima na mesma altura e os dois de baixo na mesma altura). Fica mais organizado e o traçado fica melhor.</li>
 <li>Monitor serve para <b>ver o ritmo</b>. Para diagnóstico (por exemplo, infarto), é preciso o <b>ECG de 12 derivações</b>, com as posições exatas.</li>
 </ul>
 <h3 class="ht-t">Cuidados de enfermagem</h3>
