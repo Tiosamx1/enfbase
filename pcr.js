@@ -369,9 +369,9 @@ const PCR_MON=`<p>A <b>monitorização cardíaca</b> mostra o ritmo do coração
 </ol>
 <h3 class="ht-t">Padrão americano (AHA)</h3>
 <div class="mon-fig">${torsoSvg('aha')}
-<pre class="mon-esq">RA  ·  LA
-   V
-RL  ·  LL</pre>
+<pre class="mon-esq"><span>RA  ·  LA
+  V
+RL  ·  LL</span></pre>
 ${leg([['#ffffff','RA','(<i>right arm</i>), branco: abaixo da clavícula direita.'],['#222222','LA','(<i>left arm</i>), preto: abaixo da clavícula esquerda.'],['#2e9e4f','RL','(<i>right leg</i>), verde: parte de baixo do tórax, à direita (é o "terra").'],['#d62b2b','LL','(<i>left leg</i>), vermelho: parte de baixo do tórax, à esquerda.'],['#8b5a2b','V','marrom: eletrodo do peito; para monitorizar, em geral na posição de V1 (4º espaço intercostal, à direita do esterno).']])}</div>
 <div class="macete"><p class="macete-t"><b>Macete do padrão americano</b></p>
 <p><b>À direita:</b> <span class="mr">nuvem</span> (branco) em cima da <span class="mr">grama</span> (verde).</p>
@@ -379,9 +379,9 @@ ${leg([['#ffffff','RA','(<i>right arm</i>), branco: abaixo da clavícula direita
 <p><b>No meio:</b> o <span class="mr">marrom</span> no peito.</p></div>
 <h3 class="ht-t">Padrão europeu (IEC)</h3>
 <div class="mon-fig">${torsoSvg('iec')}
-<pre class="mon-esq">R  ·  L
-   C
-N  ·  F</pre>
+<pre class="mon-esq"><span>R  ·  L
+  C
+N  ·  F</span></pre>
 ${leg([['#d62b2b','R','(<i>right</i>), vermelho: abaixo da clavícula direita.'],['#f2c200','L','(<i>left</i>), amarelo: abaixo da clavícula esquerda.'],['#222222','N','(<i>neutral</i>), preto: parte de baixo do tórax, à direita (é o "terra").'],['#2e9e4f','F','(<i>foot</i>), verde: parte de baixo do tórax, à esquerda.'],['#ffffff','C','(<i>chest</i>), branco: eletrodo do peito, na mesma posição do V.']])}</div>
 <div class="macete"><p class="macete-t"><b>Macete do padrão europeu: o semáforo</b></p>
 <p>Comece no ombro direito e siga em sentido horário: <span class="mr">vermelho</span> (R) → <span class="mr">amarelo</span> (L) → <span class="mr">verde</span> (F), como um <b>semáforo</b>.</p>
