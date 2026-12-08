@@ -17,6 +17,24 @@ function ecgSvg(kind){
     const y=B+18*Math.sin(x/9+2*Math.sin(x/53))*(0.55+0.45*Math.sin(x/71+1))+6*Math.sin(x/4.3+rnd(Math.floor(i/7))*6)+(rnd(i)-0.5)*4;
     pts.push([x,y])}}
   if(kind==='tv'){for(let x=0;x<=W;x+=2){const ph=(x%40)/40;const y=B-34*Math.sin(2*Math.PI*ph)*(Math.sin(2*Math.PI*ph)>0?1:0.85);pts.push([x,y])}}
+  /* ritmos com pulso: P = ondas P, Q = QRS (início), w = largura do QRS, tl = onda T */
+  const mk=(P,Q,o)=>{o=o||{};const w=o.w||1,ta=o.ta==null?10:o.ta,t0=o.t0||28,tl=o.tl||28;
+    for(let x=0;x<=W;x+=2){let y=B+(o.base?o.base(x):0);
+      P.forEach(p=>{const d=x-p;if(d>0&&d<18)y-=6*Math.sin(Math.PI*d/18)});
+      Q.forEach(q=>{const d=(x-q)/w;
+        if(d>=0&&d<4)y+=d*2;else if(d>=4&&d<9)y+=8-(d-4)*9;else if(d>=9&&d<14)y+=-37+(d-9)*10;else if(d>=14&&d<17)y+=13-(d-14)*4.3;
+        const e=x-q-(w-1)*12;if(e>t0&&e<t0+tl)y-=ta*Math.sin(Math.PI*(e-t0)/tl)});
+      pts.push([x,y])}};
+  const seq=(a,step,n)=>Array.from({length:n},(_,i)=>a+i*step);
+  if(kind==='brad'){const Q=seq(40,190,4);mk(Q.map(q=>q-26),Q)}
+  if(kind==='bav3'){mk(seq(5,72,9),seq(70,200,3),{w:2.2,ta:-9,t0:40,tl:40})}
+  if(kind==='bav2'){const P=seq(10,80,8);mk(P,P.filter((_,i)=>i%3!==2).map(p=>p+30))}
+  if(kind==='tsv'){mk([],seq(10,42,15),{ta:5,t0:18,tl:14})}
+  if(kind==='fa'){const Q=[];let q=12;let i=0;while(q<W){Q.push(q);q+=48+Math.floor(rnd(i++ +3)*52)}
+    mk([],Q,{ta:6,t0:22,tl:20,base:x=>2.2*Math.sin(x/3.1+rnd(Math.floor(x/9))*3)+1.4*Math.sin(x/1.9)})}
+  if(kind==='flutter'){mk([],seq(30,100,6),{ta:0,base:x=>{const ph=(x%25)/25;return ph<0.8?-7+ph/0.8*12:5-(ph-0.8)/0.2*12}})}
+  if(kind==='tvp'){for(let x=0;x<=W;x+=2){const ph=(x%44)/44;pts.push([x,B-26*Math.sin(2*Math.PI*ph)*(Math.sin(2*Math.PI*ph)>0?1:0.8)])}}
+  if(kind==='tdp'){for(let x=0;x<=W;x+=2){const env=0.35+0.65*Math.abs(Math.sin(Math.PI*x/300));pts.push([x,B-30*env*Math.sin(2*Math.PI*x/26)])}}
   const path='M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L');
   let grid='';for(let x=0;x<=W;x+=10)grid+=`<path d="M${x} 0V${H}" stroke="${x%50?'#f4c7cc':'#e8949c'}" stroke-width="${x%50?.6:1}"/>`;
   for(let y=0;y<=H;y+=10)grid+=`<path d="M0 ${y}H${W}" stroke="${y%50?'#f4c7cc':'#e8949c'}" stroke-width="${y%50?.6:1}"/>`;
@@ -34,7 +52,7 @@ const PCR_GRUPOS=`<div class="pcr-groups">
 <p>FV: <span class="mr">F</span>io <span class="mr">V</span>elho</p>
 <p><b>Dão choque</b></p></div>`;
 
-const ritmo=(nome,tag,campos,tr)=>`<div class="ritmo"><h4>${nome}${tag?` <span class="rtag ${tag==='Chocável'?'shock':'noshock'}">${tag}</span>`:''}</h4>${tr?ecgSvg(tr):''}${campos.map(([k,v])=>`<p><b>${k}:</b> ${v}</p>`).join('')}</div>`;
+const ritmo=(nome,tag,campos,tr)=>`<div class="ritmo"><h4>${nome}${tag?` <span class="rtag ${(tag==='Chocável'||tag==='Alto risco')?'shock':'noshock'}">${tag}</span>`:''}</h4>${tr?ecgSvg(tr):''}${campos.map(([k,v])=>`<p><b>${k}:</b> ${v}</p>`).join('')}</div>`;
 
 const PCR_CHOC=ritmo('Fibrilação Ventricular (FV)','Chocável',[
  ['O que é','é o ritmo mais comum na parada súbita em adultos. Ocorre uma atividade elétrica totalmente caótica e desorganizada nos ventrículos.'],
@@ -143,6 +161,171 @@ const PCR_ALG=`<p>O algoritmo é o <b>passo a passo</b> que a equipe segue quand
 <li>No adulto com <b>engasgo grave</b> (obstrução por corpo estranho), fazer ciclos de <b>5 golpes nas costas e 5 compressões abdominais</b> até desobstruir ou a vítima ficar inconsciente.</li>
 </ol></div>`;
 
+/* ===== Arritmias com pulso, medicamentos e pós-PCR =====
+   Base: diretrizes AHA 2025 (Partes 9 e 11, Circulation) e ERC 2025 (Resuscitation),
+   escritas com texto próprio do EnfBase. Valores para estudo: siga o protocolo da instituição. */
+const fonte=t=>`<p class="pcr-fonte">${t}</p>`;
+const INSTAVEL=`<div class="macete"><p class="macete-t"><b>Macete dos 4 Ds: sinais de instabilidade</b></p>
+<p><span class="mr">D</span>or no peito (dor torácica isquêmica)</p>
+<p><span class="mr">D</span>ispneia (falta de ar, congestão, edema agudo de pulmão)</p>
+<p><span class="mr">D</span>iminuição da consciência (confusão, sonolência, desmaio)</p>
+<p><span class="mr">D</span>iminuição da pressão (hipotensão, sinais de choque: pele fria, pegajosa, enchimento lento)</p>
+<p style="margin-top:8px!important;font-size:15px">Se a arritmia está causando <b>qualquer um dos 4 Ds</b>, o paciente está <b>instável</b> e precisa de tratamento <b>imediato</b>.</p></div>`;
+
+const PCR_BRADI=`<p><b>Bradicardia</b> é a frequência cardíaca <b>abaixo de 50 bpm</b> (no contexto do algoritmo). Nem toda bradicardia é perigosa: atletas e pessoas dormindo podem ter FC baixa sem problema. A pergunta que importa é: <b>essa FC baixa está causando sintomas?</b></p>
+<p>Antes de tudo: <b>trate a causa</b>. Hipóxia é causa comum de bradicardia, então avalie a via aérea, ofereça O<sub>2</sub> se a SpO<sub>2</sub> estiver baixa, monitore, pegue acesso venoso e faça ECG de 12 derivações. Pense também em remédios (betabloqueador, digoxina, bloqueador de canal de cálcio), hipercalemia e infarto.</p>
+<h3 class="ht-t">Tipos principais</h3>`
++ritmo('Bradicardia sinusal','',[
+ ['Como é','Ritmo normal, com onda P antes de cada QRS, só que <b>lento</b> (menos de 50 a 60 bpm).'],
+ ['Gravidade','Geralmente benigna; preocupa quando há sintomas.']],'brad')
++ritmo('BAV de 1º grau','',[
+ ['Como é','Todas as ondas P passam para os ventrículos, mas <b>com atraso</b>: intervalo PR maior que 200 ms (5 quadradinhos).'],
+ ['Gravidade','Benigno na maioria das vezes; só observar.']])
++ritmo('BAV de 2º grau Mobitz I (Wenckebach)','',[
+ ['Como é','O PR vai <b>aumentando a cada batimento</b> até que uma onda P <b>não conduz</b> (fica sem QRS). Depois o ciclo recomeça.'],
+ ['Gravidade','Costuma ser benigno e responder à atropina.']])
++ritmo('BAV de 2º grau Mobitz II','Alto risco',[
+ ['Como é','O PR é <b>sempre igual</b>, mas de repente uma onda P <b>não conduz</b>, sem aviso.'],
+ ['Gravidade','<b>Perigoso</b>: pode evoluir para BAV total. A atropina muitas vezes não funciona; prepare o <b>marca-passo</b>.']],'bav2')
++ritmo('BAV de 3º grau (BAV total)','Alto risco',[
+ ['Como é','Átrios e ventrículos batem <b>cada um no seu ritmo</b>: as ondas P não têm relação com os QRS. O QRS costuma ser largo e a FC muito baixa (30 a 40 bpm).'],
+ ['Gravidade','<b>Grave</b>. Atropina geralmente não resolve; precisa de <b>marca-passo</b>.']],'bav3')
++`<h3 class="ht-t">É estável ou instável?</h3>`+INSTAVEL
++`<h3 class="ht-t">Tratamento da bradicardia com pulso (adulto)</h3><div class="alg">`
++passo('1','Avalie e dê suporte',`<p>Via aérea, O<sub>2</sub> se hipoxemia, monitor cardíaco, oxímetro, PA, acesso venoso e ECG de 12 derivações. Procure e trate a causa.</p>`)
++passo('2','Tem sinais de instabilidade (4 Ds)?',`<p><b>Não:</b> observe, monitore e investigue (consulte o cardiologista). <b>Sim:</b> siga para o tratamento abaixo.</p>`,'alg-q')
++passo('3','Atropina',`<p><b>1 mg IV em bolus</b>, repetindo a cada <b>3 a 5 minutos</b>, até a <b>dose máxima de 3 mg</b>. Pode não funcionar no BAV de alto grau (Mobitz II e BAV total) e no coração transplantado: <b>não atrase o marca-passo</b> por causa dela.</p>`)
++passo('4','Atropina não resolveu?',`<p>Escolha uma das opções:</p><ul class="alg-list">
+<li><b>Marca-passo transcutâneo</b> (pelas pás do desfibrilador);</li>
+<li><b>Dopamina</b> em bomba de infusão: 5 a 20 mcg/kg/min;</li>
+<li><b>Adrenalina</b> em bomba de infusão: 2 a 10 mcg/min.</li></ul>`)
++passo('5','Ainda sem resposta',`<p>Chame o especialista. Se as medicações não funcionarem, é aceitável o <b>marca-passo transvenoso</b> (AHA 2025).</p>`,'alg-ok')
++`</div>
+<h3 class="ht-t">Cuidados de enfermagem no marca-passo transcutâneo</h3>
+<ul class="alg-list">
+<li>Explique ao paciente: o estímulo <b>dói</b>. Solicite <b>analgesia e sedação</b> ao médico, se o paciente estiver consciente.</li>
+<li>Coloque as pás conforme o fabricante (em geral anterior e posterior), com a pele seca e sem pelos em excesso.</li>
+<li>Confira a <b>captura elétrica</b> (cada espícula seguida de um QRS largo) e a <b>captura mecânica</b> (pulso de verdade).</li>
+<li>Palpe o pulso <b>femoral</b>: a contração do músculo do pescoço pode enganar no carotídeo.</li>
+<li>Monitore PA, nível de consciência e a pele sob as pás (risco de queimadura).</li>
+</ul>`
++fonte('Fontes: AHA 2025, Parte 9 (Suporte Avançado de Vida no Adulto) e ERC 2025 (Suporte Avançado de Vida). Doses para adultos; siga sempre a prescrição e o protocolo da instituição.');
+
+const PCR_TAQUI=`<p><b>Taquicardia</b> é a frequência cardíaca <b>acima de 100 bpm</b>. Quando passa de <b>150 bpm</b>, é mais provável que a própria arritmia esteja causando os sintomas. Se a FC está alta por <b>febre, dor, ansiedade ou sangramento</b> (taquicardia sinusal), trate a causa, e não a FC.</p>
+<p>Aqui o paciente <b>tem pulso</b>. Se não tiver pulso, é PCR: siga o algoritmo da PCR (TV sem pulso e FV levam choque).</p>
+<h3 class="ht-t">Tipos principais</h3>`
++ritmo('Taquicardia supraventricular (TSV)','QRS estreito e regular',[
+ ['Como é','FC muito alta (geralmente 150 a 250 bpm), <b>regular</b>, QRS estreito, ondas P difíceis de ver.'],
+ ['Pista','Começa e termina de repente; o paciente sente o coração "disparar".']],'tsv')
++ritmo('Fibrilação atrial (FA)','QRS estreito e irregular',[
+ ['Como é','Ritmo <b>irregularmente irregular</b>, <b>sem ondas P</b>; a linha de base treme.'],
+ ['Pista','Risco de formar <b>coágulos</b> no átrio e causar AVC.']],'fa')
++ritmo('Flutter atrial','QRS estreito',[
+ ['Como é','Ondas em <b>"dente de serra"</b> entre os QRS; o ritmo costuma ser regular (por exemplo, 1 QRS a cada 2, 3 ou 4 ondas).']],'flutter')
++ritmo('Taquicardia ventricular (TV) com pulso','QRS largo',[
+ ['Como é','QRS <b>largo</b> (maior que 120 ms), rápido e regular (TV monomórfica).'],
+ ['Pista','Pode virar TV sem pulso ou FV a qualquer momento: <b>pás prontas</b>.']],'tvp')
++ritmo('Torsades de pointes','QRS largo polimórfico',[
+ ['Como é','TV <b>polimórfica</b>: os QRS "giram" em torno da linha, ora maiores, ora menores.'],
+ ['Pista','Ligada a <b>QT longo</b> (remédios, hipomagnesemia, hipocalemia). Trata com <b>sulfato de magnésio</b>.']],'tdp')
++`<h3 class="ht-t">É estável ou instável?</h3>`+INSTAVEL
++`<h3 class="ht-t">Tratamento da taquicardia com pulso (adulto)</h3><div class="alg">`
++passo('1','Avalie e dê suporte',`<p>Via aérea, O<sub>2</sub> se hipoxemia, monitor, oxímetro, PA, acesso venoso e ECG de 12 derivações (se não atrasar o tratamento). Procure a causa.</p>`)
++passo('2','Tem sinais de instabilidade (4 Ds)?','','alg-q')
++`<div class="alg-branch">
+<div class="alg-col shock"><p class="alg-h">INSTÁVEL: cardioversão sincronizada</p>
+<ol>
+<li>Se o paciente estiver consciente, <b>sedação</b> (sem atrasar se estiver muito grave).</li>
+<li>Ligue o botão <b>SINC</b> (sincronizar) no desfibrilador: o choque sai junto com o QRS, e não na onda T.</li>
+<li>Energias de referência (bifásico; siga o fabricante):
+<ul><li>QRS estreito regular (TSV, flutter): <b>50 a 100 J</b>;</li>
+<li>Fibrilação atrial: <b>200 J ou mais</b> (AHA 2025);</li>
+<li>QRS largo regular (TV monomórfica): <b>100 J</b>.</li></ul></li>
+<li>Se não reverter, aumente a energia no próximo choque.</li>
+<li><b>TV polimórfica instável</b> (como torsades): o aparelho não consegue sincronizar, então é <b>desfibrilação</b> (choque não sincronizado).</li>
+</ol></div>
+<div class="alg-col noshock"><p class="alg-h">ESTÁVEL: avalie o QRS</p>
+<ol>
+<li><b>QRS estreito e regular (TSV):</b> <b>manobra vagal</b> (por exemplo, a manobra de Valsalva modificada); se não reverter, <b>adenosina 6 mg</b> IV rápida, seguida de <b>flush de 20 mL de SF</b>; se precisar, <b>12 mg</b>.</li>
+<li><b>QRS estreito e irregular (FA):</b> controle da FC com medicação prescrita (betabloqueador ou bloqueador de canal de cálcio) e avaliação do risco de AVC.</li>
+<li><b>QRS largo:</b> chame o especialista. Antiarrítmico, como <b>amiodarona 150 mg em 10 minutos</b>. A adenosina só é considerada se o QRS largo for regular e monomórfico.</li>
+<li><b>Torsades:</b> <b>sulfato de magnésio</b> IV e correção de potássio e de remédios que aumentam o QT.</li>
+</ol></div>
+</div></div>
+<h3 class="ht-t">Cuidados de enfermagem</h3>
+<ul class="alg-list">
+<li><b>Adenosina</b> age em segundos e dura muito pouco: use acesso <b>calibroso e próximo do coração</b> (antecubital), injete <b>rápido</b> e logo após faça o flush de 20 mL de SF (técnica das duas seringas ou torneirinha).</li>
+<li>Avise o paciente: a adenosina pode causar <b>sensação de morte iminente</b>, aperto no peito e rubor por alguns segundos. Deixe o monitor <b>registrando</b> (pode haver pausa breve no ritmo).</li>
+<li>Na cardioversão: confira se o <b>SINC está ligado</b> antes de cada choque (em muitos aparelhos ele desliga sozinho após o choque).</li>
+<li>Antes de qualquer choque: <b>"Afastem-se"</b> e confira que ninguém está encostado no paciente nem na cama; retire o O<sub>2</sub> de perto do tórax.</li>
+<li>Após a reversão: monitore o ritmo, PA, nível de consciência e faça um novo ECG de 12 derivações.</li>
+</ul>`
++fonte('Fontes: AHA 2025, Parte 9 (Suporte Avançado de Vida no Adulto) e ERC 2025 (Suporte Avançado de Vida). Doses e energias para adultos; siga sempre a prescrição, o fabricante do desfibrilador e o protocolo da instituição.');
+
+const droga=(nome,tag,campos)=>ritmo(nome,'',campos).replace('</h4>',` <span class="rtag noshock">${tag}</span></h4>`);
+const PCR_MEDS=`<p>Na PCR, os medicamentos <b>ajudam, mas não substituem</b> a RCP de alta qualidade e o choque nos ritmos chocáveis. Todos são feitos por via <b>venosa</b> (preferida) ou <b>intraóssea</b>, em <b>bolus</b>, e cada dose deve ser seguida de <b>flush de 20 mL de SF e elevação do membro</b>.</p>`
++droga('Adrenalina (epinefrina)','Todos os ritmos',[
+ ['Dose','<b>1 mg IV/IO</b> a cada <b>3 a 5 minutos</b> (na prática, a cada 2 ciclos de RCP).'],
+ ['Quando','<b>AESP e assistolia:</b> o mais cedo possível. <b>FV e TV sem pulso:</b> depois que os primeiros choques não resolverem (em geral após o 2º choque).'],
+ ['Para quê','Contrai os vasos e aumenta a pressão durante as compressões, levando mais sangue ao coração e ao cérebro.'],
+ ['Apresentação comum','Ampola de 1 mg/mL (1:1.000).']])
++droga('Amiodarona','FV e TV sem pulso',[
+ ['Dose','<b>1ª dose: 300 mg</b> em bolus. <b>2ª dose: 150 mg</b>.'],
+ ['Quando','FV ou TV sem pulso que <b>continua depois dos choques</b> (em geral após o 3º choque).'],
+ ['Apresentação comum','Ampola de 150 mg/3 mL (300 mg = 2 ampolas). Diluição conforme o protocolo da instituição.']])
++droga('Lidocaína','Alternativa à amiodarona',[
+ ['Dose','<b>1 a 1,5 mg/kg</b>; depois <b>0,5 a 0,75 mg/kg</b>, até no máximo 3 mg/kg.'],
+ ['Quando','No lugar da amiodarona, na FV ou TV sem pulso que não cede com os choques.']])
++droga('Sulfato de magnésio','Só em torsades',[
+ ['Dose','<b>1 a 2 g IV</b> (diluído).'],
+ ['Quando','Apenas na <b>torsades de pointes</b> (TV polimórfica com QT longo) ou se houver hipomagnesemia. <b>Não é de rotina</b> na PCR.']])
++`<h3 class="ht-t">Não são de rotina na PCR</h3>
+<ul class="alg-list">
+<li><b>Bicarbonato de sódio:</b> só em situações específicas, como <b>hipercalemia</b> grave ou intoxicação por <b>antidepressivo tricíclico</b>.</li>
+<li><b>Cálcio</b> (gluconato ou cloreto): só em <b>hipercalemia</b>, hipocalcemia ou intoxicação por bloqueador de canal de cálcio.</li>
+<li><b>Vasopressina:</b> não traz vantagem sobre a adrenalina e <b>saiu do algoritmo</b>.</li>
+<li><b>Atropina:</b> <b>não é usada na PCR</b> (nem na assistolia, nem na AESP). Ela é para <b>bradicardia com pulso</b>.</li>
+<li><b>Trombolítico</b> (alteplase, tenecteplase): considerar quando a causa suspeita ou confirmada é <b>embolia pulmonar</b>.</li>
+</ul>
+<div class="macete"><p class="macete-t"><b>Resumo rápido</b></p>
+<p><span class="mr">A</span>drenalina: 1 mg a cada 3 a 5 min, em <b>todos</b> os ritmos.</p>
+<p><span class="mr">A</span>miodarona: <b>300</b> mg, depois <b>150</b> mg, só nos <b>chocáveis</b>.</p>
+<p><span class="mr">L</span>idocaína: 1 a 1,5 mg/kg, alternativa à amiodarona.</p>
+<p><span class="mr">M</span>agnésio: 1 a 2 g, só na <b>torsades</b>.</p></div>
+<h3 class="ht-t">Cuidados de enfermagem</h3>
+<ul class="alg-list">
+<li>Prepare as seringas já identificadas (nome e dose) e deixe a próxima adrenalina pronta.</li>
+<li>Faça o <b>flush de 20 mL de SF</b> e <b>eleve o membro</b> por 10 a 20 segundos após cada dose.</li>
+<li><b>Cronometre</b> a adrenalina (3 a 5 min) e anote horário, dose e via de cada medicação.</li>
+<li>Confirme a dose em voz alta com quem prescreveu (<b>comunicação em alça fechada</b>): "Adrenalina 1 mg feita às 10h32".</li>
+<li>Nunca dê medicação pela cânula traqueal se houver acesso venoso ou intraósseo.</li>
+</ul>`
++fonte('Fontes: AHA 2025, Parte 9 (Suporte Avançado de Vida no Adulto) e ERC 2025 (Suporte Avançado de Vida). Doses para adultos; siga sempre a prescrição e o protocolo da instituição.');
+
+const PCR_POS=`<p>O <b>retorno da circulação espontânea (RCE)</b> não é o fim do atendimento. Depois da PCR, o corpo passa pela <b>síndrome pós-PCR</b>: o cérebro, o coração e os outros órgãos sofreram com a falta de oxigênio e podem piorar nas horas seguintes. Os cuidados a seguir aumentam a chance de o paciente sobreviver <b>com o cérebro preservado</b>.</p>
+<div class="alg">`
++passo('1','Via aérea e respiração',`<p>Garanta a via aérea (intubação, se necessário) e confirme a posição do tubo com <b>capnografia</b>.</p><ul class="alg-list">
+<li><b>SpO<sub>2</sub> entre 92% e 98%</b>: evite tanto a falta quanto o excesso de oxigênio.</li>
+<li><b>PaCO<sub>2</sub> entre 35 e 45 mmHg</b> (ventilação normal; não hiperventilar).</li></ul>`)
++passo('2','Pressão e circulação',`<p>Evite a hipotensão: mantenha a <b>PAM em pelo menos 65 mmHg</b> (e a PA sistólica acima de 90 mmHg), com soro e/ou vasopressor (noradrenalina) conforme prescrição. Monitore com <b>pressão arterial invasiva</b> quando possível.</p>`)
++passo('3','ECG de 12 derivações',`<p>Faça o ECG <b>o quanto antes</b>. Se houver <b>supradesnivelamento do ST</b> (infarto), o paciente vai para o <b>cateterismo de urgência</b>. Também se considera o cateterismo quando há suspeita de causa cardíaca e o paciente está em choque.</p>`,'alg-q')
++passo('4','Controle da temperatura',`<p>Para o paciente que <b>não obedece a comandos</b> após o RCE, faça o <b>controle de temperatura entre 32 °C e 37,5 °C</b> por <b>pelo menos 36 horas</b> (AHA 2025). O mais importante é <b>evitar a febre</b> nos dias seguintes.</p>`)
++passo('5','Cérebro e convulsões',`<p>Faça <b>EEG</b> no paciente em coma, para detectar convulsões (muitas são "silenciosas"). Convulsões devem ser tratadas; não se usa anticonvulsivante de prevenção de rotina.</p>`)
++passo('6','Exames e glicemia',`<p>Gasometria, eletrólitos (potássio!), lactato, glicemia, troponina, radiografia de tórax e, se indicado, tomografia de crânio e de tórax. Mantenha a <b>glicemia controlada</b>, evitando hipoglicemia e hiperglicemia.</p>`)
++passo('7','Prognóstico e recuperação',`<p>A avaliação de prognóstico neurológico é feita com <b>vários exames combinados</b> e <b>não antes de cerca de 72 horas</b> após a normotermia. Antes da alta, o paciente deve passar por avaliação <b>física, cognitiva e emocional</b> (ansiedade, depressão, estresse pós-traumático) e ter <b>reabilitação</b>; a família também precisa de apoio.</p>`,'alg-ok')
++`</div>
+<h3 class="ht-t">Cuidados de enfermagem no pós-PCR</h3>
+<ul class="alg-list">
+<li><b>Monitorização contínua:</b> ritmo cardíaco, PA (de preferência invasiva), SpO<sub>2</sub>, capnografia e <b>temperatura</b> (cateter, sonda ou dispositivo de controle).</li>
+<li><b>Fique atento à nova PCR:</b> o risco de nova parada é alto nas primeiras horas. Mantenha o <b>carrinho de emergência</b> e as pás por perto.</li>
+<li><b>Cabeceira elevada a 30°</b>, cuidados com o tubo (fixação, pressão do cuff, aspiração) e prevenção de pneumonia associada à ventilação.</li>
+<li><b>Bomba de infusão</b> para vasopressores e sedação; acesso venoso central quando indicado.</li>
+<li><b>Glicemia capilar</b> frequente, <b>sonda vesical</b> e controle de <b>diurese</b> (balanço hídrico).</li>
+<li>No controle de temperatura: observe <b>tremores</b> (aumentam o consumo de O<sub>2</sub>), pele, sangramentos e alterações de potássio.</li>
+<li>Avaliação neurológica (pupilas, escala de coma) e <b>registro</b> de tudo; acolha e informe a família.</li>
+</ul>`
++fonte('Fontes: AHA 2025, Parte 11 (Cuidados Pós-PCR) e ERC/ESICM 2025 (Cuidados Pós-Ressuscitação). Metas para adultos; siga sempre a prescrição e o protocolo da instituição.');
+
 /* tópicos: [título, descrição, conteúdo (vazio = em breve), aberto] */
 const PCR_TOPICS=[
  ['Os 4 ritmos de PCR','Chocáveis e não chocáveis, com o macete para não esquecer.',PCR_INTRO+PCR_GRUPOS,true],
@@ -150,10 +333,10 @@ const PCR_TOPICS=[
  ['Ritmos não chocáveis','Assistolia (com o Protocolo CAGADA) e atividade elétrica sem pulso (AESP).',PCR_NAOCHOC],
  ['5 Hs e 5 Ts','As causas reversíveis da parada cardíaca, com os macetes Vo Xi Te CaH e TEN TAMTO TROMBO TROMBO.',PCR_HT],
  ['Algoritmo da PCR no adulto','O passo a passo do atendimento, RCP de alta qualidade, papel da enfermagem e novidades da AHA 2025.',PCR_ALG],
- ['Bradiarritmias','Bradicardia sinusal e bloqueios atrioventriculares: sinais de instabilidade e tratamento.',''],
- ['Taquiarritmias','Taquicardia supraventricular, fibrilação e flutter atrial, taquicardia ventricular com pulso.',''],
- ['Medicamentos da PCR','Adrenalina, amiodarona, lidocaína e outros: doses e momentos de uso.',''],
- ['Cuidados pós-PCR','O que fazer depois do retorno da circulação espontânea.','']
+ ['Bradiarritmias','Bradicardia sinusal e bloqueios atrioventriculares: sinais de instabilidade (4 Ds) e tratamento.',PCR_BRADI],
+ ['Taquiarritmias','Taquicardia supraventricular, fibrilação e flutter atrial, taquicardia ventricular com pulso.',PCR_TAQUI],
+ ['Medicamentos da PCR','Adrenalina, amiodarona, lidocaína e outros: doses e momentos de uso.',PCR_MEDS],
+ ['Cuidados pós-PCR','O que fazer depois do retorno da circulação espontânea.',PCR_POS]
 ];
 
 const ECG_RITMOS=[
@@ -247,5 +430,54 @@ const PCR_Q=[
 ['Segundo a AHA 2025, o que se pode fazer com o sutiã da mulher em PCR?','Ajustar a posição em vez de retirá-lo, para colocar as pás','Nunca mexer, mesmo que atrapalhe as pás','Sempre retirar antes de iniciar as compressões','Desfibrilar sobre o sutiã com aro','O objetivo é não atrasar o choque.'],
 ['Após cada medicação na PCR, o que a enfermagem deve fazer?','Flush de 20 mL de SF e elevar o membro','Esperar 10 minutos','Aplicar gelo no local','Nada','Ajuda o medicamento a chegar à circulação central.'],
 ['No adulto com engasgo grave consciente (AHA 2025), qual a manobra?','Ciclos de 5 golpes nas costas e 5 compressões abdominais','Só compressões abdominais','Só água para beber','Deitar e esperar','Até desobstruir ou a vítima ficar inconsciente.'],
-['Ao analisar o ritmo, por quanto tempo as compressões podem parar?','O mínimo possível, menos de 10 segundos','1 minuto','Até o médico chegar','30 segundos','Cada pausa reduz o fluxo de sangue para o cérebro e o coração.']
+['Ao analisar o ritmo, por quanto tempo as compressões podem parar?','O mínimo possível, menos de 10 segundos','1 minuto','Até o médico chegar','30 segundos','Cada pausa reduz o fluxo de sangue para o cérebro e o coração.'],
+/* Bradiarritmias */
+['Qual a primeira medicação na bradicardia sintomática (instável) do adulto?','Atropina 1 mg IV','Adrenalina 1 mg IV em bolus','Amiodarona 300 mg','Adenosina 6 mg','Repete a cada 3 a 5 min, até 3 mg.'],
+['Qual a dose máxima total de atropina na bradicardia do adulto?','3 mg','1 mg','10 mg','0,5 mg','1 mg a cada 3 a 5 minutos, até 3 mg.'],
+['Quais são os "4 Ds" de instabilidade?','Dor no peito, dispneia, diminuição da consciência e diminuição da pressão','Dor, desidratação, diarreia e delírio','Dispneia, diurese, dor e diaforese','Dor, dengue, diabetes e DPOC','Qualquer um deles indica que a arritmia está causando sintomas graves.'],
+['Se a atropina não resolver a bradicardia instável, quais são as opções?','Marca-passo transcutâneo, dopamina ou adrenalina em infusão','Desfibrilação imediata','Adenosina 12 mg','Esperar a FC subir sozinha','Dopamina 5 a 20 mcg/kg/min ou adrenalina 2 a 10 mcg/min.'],
+['Qual a dose de dopamina na bradicardia que não responde à atropina?','5 a 20 mcg/kg/min em bomba de infusão','1 mg em bolus','300 mg em bolus','50 mg/kg/min','É feita em infusão contínua, nunca em bolus.'],
+['No BAV de 2º grau Mobitz I (Wenckebach), o que acontece?','O PR aumenta a cada batimento até uma onda P não conduzir','O PR é fixo e de repente uma P não conduz','P e QRS batem cada um no seu ritmo','Não existem ondas P','É o tipo mais benigno de BAV de 2º grau.'],
+['Que ritmo é este? (P e QRS sem relação, QRS largo e lento)','BAV de 3º grau (BAV total)','Bradicardia sinusal','Fibrilação atrial','Taquicardia supraventricular','Átrios e ventrículos batem de forma independente; precisa de marca-passo.','bav3'],
+['Por que o BAV Mobitz II e o BAV total são perigosos?','Podem evoluir para assistolia, e a atropina costuma não funcionar','Porque sempre causam febre','Porque não têm tratamento','Porque são iguais a FV','Não atrase o marca-passo esperando a atropina.'],
+['No marca-passo transcutâneo, onde checar a captura mecânica (pulso)?','No pulso femoral','No pulso carotídeo apenas','Na pupila','Na temperatura da pele','A contração dos músculos do pescoço pode imitar pulso carotídeo.'],
+['Que cuidado é importante com o paciente consciente em marca-passo transcutâneo?','Solicitar analgesia e sedação, porque o estímulo dói','Desligar o monitor','Retirar o oxigênio','Deixar o paciente em jejum de 24 h','O estímulo elétrico causa contração muscular dolorosa.'],
+['Segundo a AHA 2025, quando a bradicardia não responde às medicações, é aceitável…','Marca-passo transvenoso','Desfibrilação','Massagem do seio carotídeo','Adenosina','Indicado pelo especialista quando os fármacos falham.'],
+/* Taquiarritmias */
+['Qual o tratamento da taquicardia com pulso e sinais de instabilidade?','Cardioversão elétrica sincronizada','Desfibrilação não sincronizada sempre','Só observar','Atropina','Com sedação, se o paciente estiver consciente.'],
+['Por que a cardioversão precisa ser sincronizada (botão SINC)?','Para o choque sair junto com o QRS, e não na onda T','Para dar mais energia','Para não precisar de pás','Para o paciente não sentir dor','Choque na onda T pode causar FV.'],
+['Qual a primeira conduta na TSV estável (QRS estreito e regular)?','Manobra vagal','Cardioversão com 360 J','Amiodarona 300 mg em bolus','Adrenalina 1 mg','Se não reverter, adenosina.'],
+['Qual a dose inicial de adenosina na TSV do adulto?','6 mg IV rápido, seguido de flush de 20 mL de SF','1 mg IV lento','300 mg em 10 minutos','6 mg via oral','Se não reverter, 12 mg.'],
+['Como a adenosina deve ser administrada?','Em bolus rápido, em veia calibrosa, seguida de flush de SF','Diluída em 500 mL, em 1 hora','Por via intramuscular','Em bomba de infusão contínua','Ela age e some da circulação em segundos.'],
+['Que ritmo é este? (QRS estreito, irregularmente irregular, sem ondas P)','Fibrilação atrial','Flutter atrial','Taquicardia ventricular','BAV total','A linha de base treme e não há P.','fa'],
+['Que ritmo é este? (ondas em dente de serra entre os QRS)','Flutter atrial','Fibrilação atrial','Assistolia','Torsades de pointes','O flutter tem ondas F em serrote.','flutter'],
+['Que ritmo é este? (QRS estreito, regular, muito rápido)','Taquicardia supraventricular (TSV)','Bradicardia sinusal','Fibrilação ventricular','BAV de 3º grau','FC geralmente de 150 a 250 bpm.','tsv'],
+['Segundo a AHA 2025, qual a energia inicial da cardioversão na fibrilação atrial (bifásico)?','200 J ou mais','10 J','50 J sempre','Não se faz cardioversão em FA','Mudança das diretrizes AHA 2025.'],
+['Qual a conduta na TV polimórfica instável (como torsades)?','Desfibrilação (choque não sincronizado)','Cardioversão sincronizada com 50 J','Atropina','Manobra vagal','O aparelho não consegue sincronizar com QRS que mudam de forma.'],
+['Que ritmo é este? (TV com QRS que "giram" em torno da linha)','Torsades de pointes','Flutter atrial','Bradicardia sinusal','TSV','Ligada a QT longo; trata com sulfato de magnésio.','tdp'],
+['Qual medicação é indicada na torsades de pointes?','Sulfato de magnésio','Adenosina','Atropina','Digoxina','1 a 2 g IV e correção de potássio.'],
+['Na taquicardia de QRS largo estável, qual antiarrítmico é citado?','Amiodarona 150 mg em 10 minutos','Atropina 1 mg','Adrenalina 1 mg em bolus','Bicarbonato','E chamar o especialista.'],
+['O que avisar ao paciente antes da adenosina?','Que pode sentir aperto no peito e mal-estar intenso por alguns segundos','Que vai dormir por 2 horas','Que vai ficar com febre','Que não sentirá nada','O efeito passa rápido; deixe o monitor registrando.'],
+/* Medicamentos */
+['Qual a dose de adrenalina na PCR do adulto?','1 mg IV/IO a cada 3 a 5 minutos','0,5 mg a cada 10 minutos','5 mg dose única','1 mg só uma vez','Em todos os ritmos de PCR.'],
+['Na AESP e na assistolia, quando fazer a adrenalina?','O mais cedo possível','Só depois do 3º choque','Nunca','Só após 20 minutos','Nos ritmos não chocáveis, não há choque para esperar.'],
+['Qual a 1ª e a 2ª dose de amiodarona na FV/TV sem pulso?','300 mg e depois 150 mg','150 mg e depois 300 mg','1 mg e depois 1 mg','600 mg e depois 300 mg','Usada quando o ritmo continua chocável após os choques.'],
+['Qual a dose inicial de lidocaína como alternativa à amiodarona na PCR?','1 a 1,5 mg/kg','10 mg/kg','1 mg no total','5 g','Depois 0,5 a 0,75 mg/kg, até 3 mg/kg.'],
+['A atropina é usada na assistolia?','Não; ela é para bradicardia com pulso','Sim, 1 mg a cada 3 minutos','Sim, só na 1ª dose','Sim, junto com a adrenalina','Saiu do algoritmo de PCR.'],
+['Quando o bicarbonato de sódio é considerado na PCR?','Em situações específicas, como hipercalemia ou intoxicação por tricíclico','Em toda PCR, na 1ª dose','A cada 5 minutos','Nunca, em nenhuma situação','Não é de rotina.'],
+['A vasopressina deve ser usada no lugar da adrenalina na PCR?','Não; não traz vantagem e saiu do algoritmo','Sim, sempre','Sim, só na assistolia','Sim, 40 UI a cada 3 minutos','A adrenalina é o vasopressor do algoritmo.'],
+['Para que serve a adrenalina na PCR?','Contrai os vasos e aumenta o fluxo de sangue para coração e cérebro durante a RCP','Diminui a frequência cardíaca','É um antiarrítmico para a FV','Serve para sedar o paciente','Melhora a pressão gerada pelas compressões.'],
+['Na PCR, a amiodarona é indicada em quais ritmos?','FV e TV sem pulso que continuam após os choques','Assistolia','AESP','Em todos os ritmos','É antiarrítmico, só para os chocáveis.'],
+['O que é comunicação em alça fechada na PCR?','Repetir em voz alta a ordem e confirmar quando foi feita','Falar baixo para não atrapalhar','Fechar a porta do quarto','Não falar durante a RCP','Ex.: "Adrenalina 1 mg feita às 10h32".'],
+/* Pós-PCR */
+['Qual a meta de PAM no pós-PCR?','Pelo menos 65 mmHg','Abaixo de 50 mmHg','Exatamente 120 mmHg','Não importa a PAM','Evitar hipotensão protege o cérebro e os órgãos.'],
+['Qual a meta de SpO2 no pós-PCR?','Entre 92% e 98%','100% sempre','Entre 80% e 85%','Abaixo de 90%','Evitar a falta e o excesso de oxigênio.'],
+['Qual a meta de PaCO2 no pós-PCR?','35 a 45 mmHg (ventilação normal)','20 mmHg (hiperventilar)','70 mmHg','Não se mede','Hiperventilar diminui o fluxo de sangue para o cérebro.'],
+['Segundo a AHA 2025, como é o controle de temperatura no paciente que não obedece a comandos após o RCE?','Entre 32 °C e 37,5 °C por pelo menos 36 horas','Abaixo de 30 °C por 7 dias','Acima de 38 °C para combater infecção','Não se controla a temperatura','O principal é evitar a febre.'],
+['O que fazer se o ECG pós-PCR mostrar supradesnivelamento do ST?','Cateterismo de urgência','Alta hospitalar','Só repetir o ECG no dia seguinte','Desfibrilação','O infarto é uma causa comum de PCR.'],
+['Por que fazer EEG no paciente em coma após a PCR?','Para detectar convulsões, que podem ser silenciosas','Para medir a pressão','Para ver o ritmo cardíaco','Para medir a temperatura','Convulsões devem ser tratadas.'],
+['Quando avaliar o prognóstico neurológico após a PCR?','Não antes de cerca de 72 horas após a normotermia, com vários exames','Na primeira hora','Logo após o RCE, pelas pupilas apenas','Nunca','Avaliar cedo demais pode levar a conclusões erradas.'],
+['Qual cuidado de enfermagem é importante no controle de temperatura?','Observar e relatar tremores','Cobrir o paciente com vários cobertores','Suspender a monitorização','Desligar o termômetro','Tremores aumentam o consumo de oxigênio.'],
+['Segundo a AHA 2025, o que o paciente deve receber antes da alta após uma PCR?','Avaliação física, cognitiva e emocional e reabilitação','Nenhuma orientação','Só uma receita','Alta sem consulta de retorno','Ansiedade, depressão e estresse pós-traumático são comuns.'],
+['Por que o carrinho de emergência deve ficar próximo no pós-PCR?','O risco de nova parada é alto nas primeiras horas','Para guardar os pertences do paciente','Porque é obrigatório na enfermaria toda','Para servir de mesa de apoio','Pás e drogas devem estar prontas.']
 ];
