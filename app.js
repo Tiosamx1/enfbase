@@ -824,7 +824,7 @@ termos:['Termos de uso',()=>`<h1>Termos de uso</h1><p class="upd">Atualizados em
 <h2>3. Qualidade do conteúdo</h2><p>O conteúdo é elaborado com base em referências usuais da prática clínica e pode conter erros ou ficar desatualizado. O EnfBase se compromete a revisar e corrigir o conteúdo quando forem identificados erros. Se encontrar algum, comunique o responsável.</p>
 <h2>4. Cadastro</h2><p>O cadastro é obrigatório para usar a plataforma. A conta é pessoal; informe dados verdadeiros e mantenha sua senha em sigilo.</p>
 <h2>5. Uso não permitido</h2><ul><li>Inserir dados de pacientes ou de terceiros.</li><li>Copiar o conteúdo para venda ou uso comercial.</li><li>Usar a plataforma para fins ilícitos.</li></ul>
-<h2>6. Autoria e fontes</h2><p>Conteúdo criado por Thiago Moreira Chaves, Estudante de Enfermagem, com o apoio do Claude (Anthropic). A compatibilidade em Y tem como fonte a planilha de Priscila Pinheiro, com colaboração de Juan Pablo (alunos FEAV).</p>
+<h2>6. Autoria e fontes</h2><p>Conteúdo criado por Thiago Moreira Chaves, Estudante de Enfermagem. A compatibilidade em Y tem como fonte a planilha de Priscila Pinheiro, com colaboração de Juan Pablo (alunos FEAV).</p>
 <h2>7. Disponibilidade</h2><p>O EnfBase é gratuito e pode passar por mudanças ou ficar temporariamente fora do ar.</p>
 <h2>8. Encerramento da conta</h2><p>Você pode excluir sua conta a qualquer momento em Perfil → Excluir minha conta.</p>
 <h2>9. Seus direitos</h2><p>Aceitar estes termos não significa abrir mão de nenhum direito garantido por lei, incluindo os previstos na Lei Geral de Proteção de Dados e no Código de Defesa do Consumidor, quando aplicáveis. Estes termos seguem a legislação brasileira.</p>`]
