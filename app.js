@@ -231,6 +231,7 @@ function go(v){
   show(v);window.scrollTo(0,0);
 }
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>go(t.dataset.v)));
+document.addEventListener('click',e=>{const m=e.target.closest('[data-mani]');if(m&&!$('#app').hidden){QZ.tab='int';QZ.active=false;go('quiz');return}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&!$('#app').hidden){e.preventDefault();go(b.dataset.go)}});
 
 /* ---------- início (dashboard) ---------- */
@@ -594,15 +595,17 @@ const pct=s=>s&&s[1]?Math.round(s[0]/s[1]*100):null;
 function renderQuizHome(){
   QZ.active=false;
   const head=`<header class="top"><h1 class="h1p">Quiz</h1><p class="subp">${bank().length} perguntas sobre medicamentos, instrumentos e PCR</p></header>
-  <div class="seg" role="tablist"><button id="qt-play" role="tab" aria-selected="${QZ.tab==='play'}">Praticar</button><button id="qt-perf" role="tab" aria-selected="${QZ.tab==='perf'}">Desempenho</button></div>`;
-  $('#quiz').innerHTML=head+(QZ.tab==='play'?playHtml():perfHtml());
+  <div class="seg" role="tablist"><button id="qt-play" role="tab" aria-selected="${QZ.tab==='play'}">Praticar</button><button id="qt-int" role="tab" aria-selected="${QZ.tab==='int'}">Interativo</button><button id="qt-perf" role="tab" aria-selected="${QZ.tab==='perf'}">Desempenho</button></div>`;
+  $('#quiz').innerHTML=head+(QZ.tab==='play'?playHtml():QZ.tab==='int'?'<div id="mani"></div>':perfHtml());
+  $('#qt-int').onclick=()=>{QZ.tab='int';renderQuizHome()};
+  if(QZ.tab==='int'&&typeof renderMani==='function')renderMani();
   $('#qt-play').onclick=()=>{QZ.tab='play';QZ.confirm=false;renderQuizHome()};
   $('#qt-perf').onclick=()=>{QZ.tab='perf';renderQuizHome()};
   if(QZ.tab==='play'){
     $('#qz-cat').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;QZ.cat=b.dataset.k;renderQuizHome()};
     $('#qz-n').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;QZ.n=+b.dataset.n;renderQuizHome()};
     $('#qz-go').onclick=()=>{startQuiz({cat:QZ.cat,n:QZ.n});window.scrollTo(0,0)};
-  }else{
+  }else if(QZ.tab==='perf'){
     const r=$('#qz-reset');if(r)r.onclick=()=>{QZ.confirm=true;renderQuizHome()};
     const n=$('#qz-no');if(n)n.onclick=()=>{QZ.confirm=false;renderQuizHome()};
     const y=$('#qz-yes');if(y)y.onclick=()=>{S.stats={};S.hist=[];S.drug={};save();QZ.confirm=false;renderQuizHome();toast('Desempenho zerado')};

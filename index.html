@@ -361,6 +361,35 @@ details.pcr-topic{display:block;padding:0}
 .mon-esq span{display:inline-block;text-align:left}
 .mon-leg{list-style:none;margin:0;padding:0}.mon-leg li{display:flex;gap:8px;align-items:flex-start;margin:7px 0;line-height:1.45;font-size:15px}
 .mon-leg .dot{flex:none;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--muted);margin-top:3px}
+.seg:has(#qt-int){grid-template-columns:repeat(3,1fr)}
+.mani-cta{margin-top:16px}
+.mani-how{font-size:14.5px;line-height:1.5;color:var(--muted);margin:4px 2px 12px}
+.mani-grid{display:grid;grid-template-columns:1fr;gap:12px;grid-template-areas:"mon" "svg" "tray" "btns" "out"}
+.mani-mon{grid-area:mon}.mani-left{grid-area:svg}.mani-tray{grid-area:tray}.mani-btns{grid-area:btns}.mani-out{grid-area:out}
+@media (min-width:760px){.mani-grid{grid-template-columns:minmax(280px,380px) 1fr;grid-template-areas:"svg mon" "svg tray" "svg btns" "svg out";align-items:start;grid-template-rows:auto auto auto 1fr}.mani-left{position:sticky;top:12px}}
+.mani-svg{display:block;width:100%;max-width:min(380px,48vh);margin:0 auto;border-radius:16px;border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none}
+.mon-scr{background:#0b1410;border-radius:14px;padding:10px 12px;border:3px solid #2a3540;box-shadow:inset 0 0 0 1px #000}
+.mon-top{display:flex;justify-content:space-between;font:700 11.5px/1 ui-monospace,Menlo,Consolas,monospace;color:#7fd8a0;letter-spacing:.04em;margin-bottom:6px}
+.mon-scr .ecg.mon{border:0;border-radius:6px;height:86px;margin:0}
+.mon-flat{height:86px;border-radius:6px;background:#06140e linear-gradient(#3ef07a,#3ef07a) 0 50%/100% 2px no-repeat}
+.mon-msg{margin:8px 0 0!important;font:600 13px/1.4 ui-monospace,Menlo,Consolas,monospace;color:#c9f5da}
+.mon-msg.alarm{color:#ffd23f}.mon-msg.good{color:#3ef07a}
+.mani-tray{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.mani-el{display:flex;flex-direction:column;align-items:center;gap:3px;border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:8px 10px;min-width:62px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.mani-el .dot{width:36px;height:36px;border-radius:50%;border:1.6px solid #1d2b36;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.mani-el small{font-size:11.5px;color:var(--muted)}
+.mani-el.sel{border-color:var(--accent);background:var(--accent-soft)}
+.mani-el.used{opacity:.45}
+.mani-ghost{position:fixed;z-index:999;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:1.6px solid #1d2b36;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.mani-btns{display:flex;flex-wrap:wrap;gap:8px}.mani-btns .btn{flex:1 1 auto}
+.mani-btns .btn[disabled]{opacity:.5;pointer-events:none}
+.mani-res{margin-top:2px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface)}
+.mani-res.ok{border-color:var(--ok);background:var(--ok-soft)}
+.mani-score{margin:0 0 6px!important;font-weight:800;font-size:16px}
+.mani-res ul{list-style:none;margin:0;padding:0}.mani-res li{display:flex;gap:8px;margin:7px 0;line-height:1.45;font-size:14.5px}
+.mani-res .ico{flex:none;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff}
+.mani-res li.ok .ico{background:var(--ok)}.mani-res li.quase .ico{background:#d98b00}.mani-res li.erro .ico{background:var(--bad)}
+.mani-tip{margin:8px 0 0!important;font-size:14px;line-height:1.45}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px))}
 .tabbar .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
 .tab{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 8px;font-size:11.5px;font-weight:600;color:var(--muted)}
@@ -615,6 +644,7 @@ details.pcr-topic{display:block;padding:0}
 <script src="/glos7.js"></script>
 <script src="/instr.js"></script>
 <script src="/pcr.js"></script>
+<script src="/mani.js"></script>
 <script src="/app.js"></script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}</script>
 </body>

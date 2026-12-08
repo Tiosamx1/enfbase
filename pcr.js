@@ -1,6 +1,6 @@
 /* Conteúdo da aba PCR e Arritmias. Base: resumo de Thiago Moreira Chaves. */
 /* Traçados ilustrativos de ECG (desenhados para o EnfBase, fora de escala real). */
-function ecgSvg(kind){
+function ecgSvg(kind,mon){
   const W=600,H=110,B=62;let pts=[];
   const rnd=(i)=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return x-Math.floor(x)};
   if(kind==='assist'){for(let x=0;x<=W;x+=4)pts.push([x,B+Math.sin(x/37)*1.2+Math.sin(x/11)*0.6])}
@@ -33,9 +33,12 @@ function ecgSvg(kind){
   if(kind==='fa'){const Q=[];let q=12;let i=0;while(q<W){Q.push(q);q+=48+Math.floor(rnd(i++ +3)*52)}
     mk([],Q,{ta:6,t0:22,tl:20,base:x=>2.2*Math.sin(x/3.1+rnd(Math.floor(x/9))*3)+1.4*Math.sin(x/1.9)})}
   if(kind==='flutter'){mk([],seq(30,100,6),{ta:0,base:x=>{const ph=(x%25)/25;return ph<0.8?-7+ph/0.8*12:5-(ph-0.8)/0.2*12}})}
+  if(kind==='sinus'||kind==='inv'){const Q=seq(40,125,5);mk(Q.map(q=>q-26),Q);
+    if(kind==='inv')pts=pts.map(([x,y])=>[x,2*B-y+(rnd(x)-0.5)*9+5*Math.sin(x/13)])}
   if(kind==='tvp'){for(let x=0;x<=W;x+=2){const ph=(x%44)/44;pts.push([x,B-26*Math.sin(2*Math.PI*ph)*(Math.sin(2*Math.PI*ph)>0?1:0.8)])}}
   if(kind==='tdp'){for(let x=0;x<=W;x+=2){const env=0.35+0.65*Math.abs(Math.sin(Math.PI*x/300));pts.push([x,B-30*env*Math.sin(2*Math.PI*x/26)])}}
   const path='M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L');
+  if(mon)return `<svg class="ecg mon" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Traçado no monitor"><rect width="${W}" height="${H}" fill="#06140e"/><path d="${'M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L')}" fill="none" stroke="#3ef07a" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
   let grid='';for(let x=0;x<=W;x+=10)grid+=`<path d="M${x} 0V${H}" stroke="${x%50?'#f4c7cc':'#e8949c'}" stroke-width="${x%50?.6:1}"/>`;
   for(let y=0;y<=H;y+=10)grid+=`<path d="M0 ${y}H${W}" stroke="${y%50?'#f4c7cc':'#e8949c'}" stroke-width="${y%50?.6:1}"/>`;
   return `<svg class="ecg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Traçado ilustrativo"><rect width="${W}" height="${H}" fill="#fff5f6"/>${grid}<path d="${path}" fill="none" stroke="#1d2b36" stroke-width="2" stroke-linejoin="round"/></svg>`;
@@ -408,6 +411,7 @@ ${leg([['#d62b2b','R','(<i>right</i>), vermelho: abaixo da clavícula direita.']
 <li><b>Nunca desligue os alarmes</b>; ajuste os limites ao paciente e responda a cada alarme.</li>
 <li>Registre o ritmo e intercorrências; imprima ou salve o traçado quando houver alteração.</li>
 </ul>`
++`<button class="btn full mani-cta" data-mani>Treinar no manequim (quiz interativo)</button>`
 +fonte('Desenhos do EnfBase. Cores conforme os padrões AHA (Estados Unidos) e IEC (Europa) usados nos cabos de monitores; siga o manual do equipamento e o protocolo da instituição.');
 
 /* tópicos: [título, descrição, conteúdo (vazio = em breve), aberto] */
