@@ -386,6 +386,7 @@ ${leg([['#d62b2b','R','(<i>right</i>), vermelho: abaixo da clavícula direita.']
 <div class="macete"><p class="macete-t"><b>Macete do padrão europeu: o semáforo</b></p>
 <p>Comece no ombro direito e siga em sentido horário: <span class="mr">vermelho</span> (R) → <span class="mr">amarelo</span> (L) → <span class="mr">verde</span> (F), como um <b>semáforo</b>.</p>
 <p>O <b>preto</b> (N) fica embaixo à direita e o <b>branco</b> (C) no peito.</p></div>
+<div class="cagada"><p><b>Os macetes são úteis para lembrar, mas o correto é sempre ler</b> a letra escrita no cabo ou no conector (RA, LA, RL, LL, V ou R, L, N, F, C): é ela que diz o local certo de cada eletrodo. As cores podem variar entre marcas e modelos.</p></div>
 <div class="cagada"><p><b>Atenção:</b> os dois padrões usam as <b>mesmas posições</b>; o que muda são as <b>letras e as cores</b>. Antes de montar, veja qual padrão está escrito nos cabos do monitor do seu setor. Trocar as cores entre os padrões inverte as derivações e deixa o traçado errado.</p></div>
 <h3 class="ht-t">Com 3 eletrodos</h3>
 <p>Muitos monitores usam só 3 cabos: <b>RA</b> (branco), <b>LA</b> (preto) e <b>LL</b> (vermelho), nas mesmas posições do padrão americano (no europeu: R vermelho, L amarelo e F verde). Já dá para ver DI, DII e DIII.</p>
