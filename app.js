@@ -1,6 +1,6 @@
 const G={atb:'Antimicrobianos',cv:'Cardiovascular',dor:'Dor e sedação',anest:'Anestesia e intubação',gi:'Digestivo',resp:'Respiratório',ele:'Eletrólitos e soluções',coag:'Coagulação',neuro:'Neuro e psiquiatria',hor:'Hormônios e corticoides',ant:'Antídotos',out:'Outros'};
-const CAT={cls:'Identificação de classe do fármaco',ind:'Indicação (para que serve)',dil:'Diluição e reconstituição',pos:'Posologia',ae:'Efeitos adversos',ant:'Antídotos e compatibilidade',ins:'Instrumentos e materiais',pcr:'PCR e Arritmias'};
-const CATS={cls:'Classe',ind:'Indicação',dil:'Diluição',pos:'Posologia',ae:'Efeitos adversos',ant:'Antídotos',ins:'Instrumentos',pcr:'PCR'};
+const CAT={cls:'Identificação de classe do fármaco',ind:'Indicação (para que serve)',dil:'Diluição e reconstituição',pos:'Posologia',ae:'Efeitos adversos',ant:'Antídotos e compatibilidade',ins:'Instrumentos e materiais',cir:'Instrumental cirúrgico',pcr:'PCR e Arritmias'};
+const CATS={cls:'Classe',ind:'Indicação',dil:'Diluição',pos:'Posologia',ae:'Efeitos adversos',ant:'Antídotos',ins:'Instrumentos',cir:'Cirúrgico',pcr:'PCR'};
 const CLS_IDS=['Cefazolina#1','Cefepima#1','Meropenem#0'];
 const ROLES=['Estudante de enfermagem','Técnico(a) de enfermagem','Enfermeiro(a)','Estudante de medicina','Médico(a)','Estudante de farmácia','Farmacêutico(a)','Professor(a)','Outro'];
 const $=s=>document.querySelector(s);
@@ -207,7 +207,7 @@ window.addEventListener('popstate',e=>{
 function show(v){
   scrollMem[view]=window.scrollY;
   document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
-  let tabV=v==='detalhe'?from:v;if(tabV==='fav')tabV=favFrom==='home'?'':'guia';if(tabV==='tabela')tabV=yFrom==='home'?'':'guia';if(['termos','instr','calc'].includes(tabV))tabV='';
+  let tabV=v==='detalhe'?from:v;if(tabV==='fav')tabV=favFrom==='home'?'':'guia';if(tabV==='tabela')tabV=yFrom==='home'?'':'guia';if(['termos','instr','calc','cir'].includes(tabV))tabV='';
   document.body.classList.toggle('no-tabs',v==='home');
   document.querySelectorAll('.tab').forEach(t=>t.dataset.v===tabV?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current'));
   view=v;
@@ -225,6 +225,7 @@ function go(v){
   if(v==='perfil')renderProfile();
   if(v==='termos'&&!$('#gl-list').innerHTML)renderGloss(true);
   if(v==='instr'&&!$('#in-list').innerHTML)renderInstr();
+  if(v==='cir'&&typeof renderCir==='function')renderCir();
   if(v==='pcr')renderPcr();
   if(v==='guia')renderList();
   if(v==='tabela'){openTabela('','');return}
@@ -257,6 +258,7 @@ function renderHome(){
    ['quiz','quiz','c-green','Quiz',`${bank().length} perguntas com desempenho por matéria`],
    ['pcr','pcr','c-red','PCR e Arritmias','5 Hs e 5 Ts, ritmos chocáveis e arritmias','Novo'],
    ['instr','instr','','Instrumentos',`${nIn} materiais: jelcos, agulhas, sondas e mais`],
+   ['cir','instr','c-green','Instrumental cirúrgico',`${typeof CIR!=='undefined'?CIR.length:0} fichas com desenho, partes e "não confunda"`,'Novo'],
    ['termos','book','','Termos técnicos',`${nGl.toLocaleString('pt-BR')} termos, siglas e prefixos`],
    ['calc','calc','c-amber','Cálculos','Gotejamento, regra de três e drogas em BIC'],
    ['tabela','ytab','','Compatibilidade em Y','Veja se dois medicamentos podem correr juntos'],
@@ -575,6 +577,7 @@ function bank(){
     const inc=b.I[Math.floor(Math.random()*b.I.length)];
     out.push({id:'y#'+n,cat:'ant',d,text:`Segundo a planilha de compatibilidade, qual destes é INCOMPATÍVEL em Y com ${n}?`,ok:inc,opts:[inc,...shuffle(b.C).slice(0,3)],exp:`${inc} é incompatível em Y com ${n}. Use via separada ou lave a via antes e depois.`})});
   if(typeof INSTR_Q!=='undefined')INSTR_Q.forEach((q,i)=>{const it=INSTR.find(x=>x.id===q[0]);out.push({id:'in#'+i,cat:'ins',d:null,ins:q[0],insN:it?it.n:'',text:q[1],ok:q[2],opts:[q[2],q[3],q[4],q[5]],exp:q[6]})});
+  if(typeof CIR_Q!=='undefined')CIR_Q.forEach((q,i)=>{const it=CIR.find(x=>x.id===q[0]);out.push({id:'ci#'+i,cat:'cir',d:null,cir:q[0],insN:it?it.n:'',text:q[1],ok:q[2],opts:[q[2],q[3],q[4],q[5]],exp:q[6]})});
   if(typeof PCR_Q!=='undefined')PCR_Q.forEach((q,i)=>out.push({id:'pc#'+i,cat:'pcr',d:null,pcr:1,img:q[6]||'',text:q[0],ok:q[1],opts:[q[1],q[2],q[3],q[4]],exp:q[5]}));
   return BANK=out;
 }
@@ -594,7 +597,7 @@ const lv=p=>p==null?'lv-none':p>=70?'lv-ok':p>=50?'lv-mid':'lv-low';
 const pct=s=>s&&s[1]?Math.round(s[0]/s[1]*100):null;
 function renderQuizHome(){
   QZ.active=false;
-  const head=`<header class="top"><h1 class="h1p">Quiz</h1><p class="subp">${bank().length} perguntas sobre medicamentos, instrumentos e PCR</p></header>
+  const head=`<header class="top"><h1 class="h1p">Quiz</h1><p class="subp">${bank().length} perguntas sobre medicamentos, instrumentos, instrumental cirúrgico e PCR</p></header>
   <div class="seg" role="tablist"><button id="qt-play" role="tab" aria-selected="${QZ.tab==='play'}">Praticar</button><button id="qt-int" role="tab" aria-selected="${QZ.tab==='int'}">Interativo</button><button id="qt-perf" role="tab" aria-selected="${QZ.tab==='perf'}">Desempenho</button></div>`;
   $('#quiz').innerHTML=head+(QZ.tab==='play'?playHtml():QZ.tab==='int'?'<div id="mani"></div>':perfHtml());
   $('#qt-int').onclick=()=>{QZ.tab='int';renderQuizHome()};
@@ -658,7 +661,7 @@ function answer(i){
     ${right?'':`<p><strong>Certa:</strong> ${esc(q.ok)}</p>`}<p>${esc(q.exp||'')}</p>
     <button class="link" id="qz-see">${q.d?'Ver ficha de '+esc(q.d.n):q.pcr?'Ver na aba PCR e Arritmias':'Ver '+esc(q.insN||'instrumento')}</button></div>
     <button class="btn next" id="qz-next">${last?'Ver resultado':'Próxima pergunta'}</button>`;
-  $('#qz-see').onclick=()=>q.d?openDetail(q.d.id):q.pcr?go('pcr'):openInstr(q.ins);
+  $('#qz-see').onclick=()=>q.d?openDetail(q.d.id):q.pcr?go('pcr'):q.cir?openCir(q.cir):openInstr(q.ins);
   $('#qz-next').onclick=()=>{if(last)finish();else{QZ.i++;renderQ()}window.scrollTo(0,0)};
   $('#qz-next').scrollIntoView({block:'nearest',behavior:'smooth'});
 }
@@ -673,7 +676,7 @@ function finish(){
     <div class="ring-wrap"><svg class="ring" viewBox="0 0 170 170" width="170" height="170" aria-hidden="true"><circle class="trk" cx="85" cy="85" r="${R}"/><circle class="val" cx="85" cy="85" r="${R}" stroke="${col}" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p/100)}" style="--full:${C}"/></svg><p class="big"><span><span id="res-n">${s}</span><small>/${n}</small></span></p></div>
     <p style="font-weight:700;margin:0">${p}% de acertos</p><p style="color:var(--muted);margin:6px 0 0">${msg}</p>
     <div class="actions" style="justify-content:center">${QZ.wrong.length?`<button class="btn wide" id="qz-redo">Refazer os ${QZ.wrong.length} erros</button>`:''}<button class="btn ghost wide" id="qz-new">Novo quiz</button><button class="btn ghost wide" id="qz-perf">Ver desempenho</button></div></div>
-  ${QZ.wrong.length?`<div class="panel"><h2>Para revisar</h2><div class="review">${QZ.wrong.map(q=>`<div class="it"><p>${esc(q.text)}</p><p class="ans">${esc(q.ok)}</p>${q.d?`<button class="link" style="margin-top:4px" data-id="${q.d.id}">Ver ficha</button>`:q.pcr?`<button class="link" style="margin-top:4px" data-go="pcr">Ver na aba PCR</button>`:`<button class="link" style="margin-top:4px" data-ins="${q.ins}">Ver instrumento</button>`}</div>`).join('')}</div></div>`:''}`;
+  ${QZ.wrong.length?`<div class="panel"><h2>Para revisar</h2><div class="review">${QZ.wrong.map(q=>`<div class="it"><p>${esc(q.text)}</p><p class="ans">${esc(q.ok)}</p>${q.d?`<button class="link" style="margin-top:4px" data-id="${q.d.id}">Ver ficha</button>`:q.pcr?`<button class="link" style="margin-top:4px" data-go="pcr">Ver na aba PCR</button>`:q.cir?`<button class="link" style="margin-top:4px" data-cir-open="${q.cir}">Ver ficha do instrumento</button>`:`<button class="link" style="margin-top:4px" data-ins="${q.ins}">Ver instrumento</button>`}</div>`).join('')}</div></div>`:''}`;
   countUp($('#res-n'),s);if(p>=70)setTimeout(confetti,350);
   const ids=QZ.wrong.map(q=>q.id);
   const r=$('#qz-redo');if(r)r.onclick=()=>{startQuiz({ids,n:ids.length});window.scrollTo(0,0)};
