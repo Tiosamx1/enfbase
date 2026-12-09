@@ -307,5 +307,5 @@ document.addEventListener('DOMContentLoaded',()=>{
   $('#cir-idx').addEventListener('click',e=>{const b=e.target.closest('[data-cir]');if(!b)return;const el=document.getElementById('cf-'+b.dataset.cir);if(el)el.scrollIntoView({block:'start',behavior:'smooth'})});
 });
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cirq]');if(!b||$('#app').hidden)return;
-  QZ.tab='play';QZ.cat='cir';startQuiz({cat:'cir',n:10});show('quiz');window.scrollTo(0,0)});
+  QZ.tab='play';QZ.cat='ins';startQuiz({cat:'ins',n:10});show('quiz');window.scrollTo(0,0)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cir-open]');if(b&&!$('#app').hidden)openCir(b.dataset.cirOpen)});
