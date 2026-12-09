@@ -34,6 +34,8 @@ function cirJaw(o,cx,y0){
   if(sr==='long'||sr==='atr'){const off=sr==='atr'?[-.5,.5]:[-.5,.5];off.forEach(k=>{s+=`<path d="M${P.slice(Math.ceil(n*.08)).map((p,i)=>{const q=E(i+Math.ceil(n*.08),k);return R(q[0])+' '+R(q[1])}).join('L')}" stroke="${CS.d}" stroke-width="${sr==='atr'?1.1:.8}" ${sr==='atr'?'stroke-dasharray="1.4 1.6"':''} fill="none"/>`})}
   if(o.cross){for(let i=Math.ceil(.78*n);i<=n-1;i++){const a=E(i,-.85),b=E(i,.85);s+=`<path d="M${R(a[0])} ${R(a[1])}L${R(b[0])} ${R(b[1])}" stroke="${CS.d}" stroke-width=".6"/>`}}
   if(o.teeth){const [x,y,th]=P[n];const ux=Math.sin(th),uy=-Math.cos(th);s+=`<path d="M${R(x-Math.cos(th)*3)} ${R(y-Math.sin(th)*3)}l${R(ux*4)} ${R(uy*4)}M${R(x+Math.cos(th)*3)} ${R(y+Math.sin(th)*3)}l${R(ux*4)} ${R(uy*4)}" stroke="${CS.s}" stroke-width="1.4"/>`}
+  if(o.tip==='ring'){const [x,y,th]=P[n];const r=(o.tipR||7);s+=`<ellipse cx="${R(x+Math.sin(th)*r)}" cy="${R(y-Math.cos(th)*r)}" rx="${R(r*.8)}" ry="${R(r*1.25)}" transform="rotate(${R(th*180/Math.PI)} ${R(x+Math.sin(th)*r)} ${R(y-Math.cos(th)*r)})" fill="#fff" stroke="${CS.s}" stroke-width="${o.tipW||3}"/>`}
+  if(o.tip==='hook'){const [x,y]=P[n];s+=`<path d="M${R(x-4)} ${R(y+2)}q-2-9 5-11M${R(x+4)} ${R(y+2)}q2-9-5-11" stroke="${CS.s}" stroke-width="2" fill="none"/>`}
   if(o.clip){const [x,y,th]=P[n];s+=`<path d="M${R(x-5)} ${R(y+2)}L${R(x)} ${R(y-12)}L${R(x+5)} ${R(y+2)}" stroke="#b88a3d" stroke-width="2.2" fill="none"/>`}
   return {svg:s,P,tip:P[n],mid:P[Math.round(n*.55)]};
 }
@@ -41,12 +43,13 @@ function cirJaw(o,cx,y0){
 function cirClamp(o,cx,yL,k){
   k=k||1;const rr=24*k,dx=36*k,yR=yL+(o.H||230)*k,ySh=yL+12*k;
   const shank=sx=>`<path d="M${cx-sx*3*k} ${ySh}L${cx+sx*(dx-rr*.42)} ${yR-rr*.92}L${cx+sx*(dx-rr*.08)} ${yR-rr*.98}L${cx+sx*4*k} ${ySh}Z" fill="${CS.f}" stroke="${CS.s}" stroke-width="1.2"/>`;
-  const ring=sx=>`<circle cx="${cx+sx*dx}" cy="${yR}" r="${rr}" fill="none" stroke="${CS.s}" stroke-width="${7*k}"/><circle cx="${cx+sx*dx}" cy="${yR}" r="${rr}" fill="none" stroke="${CS.f}" stroke-width="${4.4*k}"/>`;
+  const ring=sx=>`<circle cx="${cx+sx*dx}" cy="${yR}" r="${rr}" fill="none" stroke="${CS.s}" stroke-width="${7*k}"/><circle cx="${cx+sx*dx}" cy="${yR}" r="${rr}" fill="none" stroke="${o.gold?'#d8b54a':CS.f}" stroke-width="${4.4*k}"/>`;
   const yC=yR-rr-14*k,xc=t=>cx+(dx-rr*.25)*t;
   let rat=`<rect x="${R(xc(-.62))}" y="${yC}" width="${R(xc(.62)-xc(-.62))}" height="${7*k}" rx="${2*k}" fill="${CS.f}" stroke="${CS.s}" stroke-width="1"/>`;
   for(let i=-3;i<=3;i++)rat+=`<path d="M${cx+i*3.2*k} ${yC}v${7*k}" stroke="${CS.s}" stroke-width=".7"/>`;
   const jaw=cirJaw({...o,J:o.J*k,wL:o.wL*k,wT:o.wT*k},cx,yL-8*k);
   const lock=`<rect x="${cx-9*k}" y="${yL-10*k}" width="${18*k}" height="${22*k}" rx="${4*k}" fill="${CS.f}" stroke="${CS.s}" stroke-width="1.2"/><circle cx="${cx}" cy="${yL+1*k}" r="${4*k}" fill="${CS.h}" stroke="${CS.s}"/><path d="M${cx-2.5*k} ${yL+1*k-1.5*k}l${5*k} ${3*k}" stroke="${CS.s}" stroke-width=".9"/>`;
+  if(o.noRat)rat='';
   return {svg:ring(-1)+ring(1)+shank(-1)+shank(1)+rat+jaw.svg+lock,jaw,ring:[cx-dx,yR],rr,lock:[cx,yL],rat:[cx,yC+3*k],shank:[cx-(dx-rr*.4)*.5-2,(ySh+yR-rr)/2]};
 }
 /* bulldog: clipe de mola, sem anéis */
@@ -59,7 +62,9 @@ ${[48,56,64].map(y=>`<path d="M${-19+(y-48)*-.2} ${y}h10M${9-(y-48)*-.2} ${y}h10
 }
 /* lupa: detalhe da ponta (padrão da mandíbula) */
 const ZOOM_TXT={part:'Serrilha só na metade da ponta',full:'Serrilha em toda a mandíbula',teeth:'Serrilha total + dentes na ponta',long:'Ranhuras longitudinais',atr:'Dentes finos atraumáticos (DeBakey)',ang:'Ponta em ângulo reto',clip:'Clipe entre as pontas',heaney:'Ranhuras + dente na ponta'};
+const ZT=z=>ZOOM_TXT[z]||(typeof CZ!=='undefined'&&CZ[z]?CZ[z][0]:'');
 function cirZoomInner(z){
+  if(typeof CZ!=='undefined'&&CZ[z])return CZ[z][1]();
   const bar=(x1,y1,x2,y2,w)=>{const a=Math.atan2(y2-y1,x2-x1),nx=-Math.sin(a)*w/2,ny=Math.cos(a)*w/2;return `<path d="M${R(x1+nx)} ${R(y1+ny)}L${R(x2+nx*.55)} ${R(y2+ny*.55)}Q${R(x2+Math.cos(a)*6)} ${R(y2+Math.sin(a)*6)} ${R(x2-nx*.55)} ${R(y2-ny*.55)}L${R(x1-nx)} ${R(y1-ny)}Z" fill="${CS.f}" stroke="${CS.s}" stroke-width="1.4"/>`};
   const ser=(x1,y1,x2,y2,w,f0,f1,step,kind)=>{let s='';const L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L,nx=-uy,ny=ux;
     if(kind==='x'){for(let d=L*f0;d<=L*f1;d+=step){const x=x1+ux*d,y=y1+uy*d,ww=w/2*(1-.45*d/L)*.85;s+=`<path d="M${R(x+nx*ww)} ${R(y+ny*ww)}L${R(x-nx*ww)} ${R(y-ny*ww)}" stroke="${CS.d}" stroke-width="1.6"/>`}}
@@ -76,25 +81,25 @@ function cirZoomInner(z){
   if(z==='clip')s+=`<path d="M70 52L92 30L96 54" stroke="#b88a3d" stroke-width="4" fill="none" stroke-linejoin="round"/>`;
   return s;
 }
-function cirZoomSvg(z,lbl){return `<svg viewBox="0 0 120 130" class="cf-zm" role="img" aria-label="${lbl||ZOOM_TXT[z]||''}"><defs><clipPath id="zc-${z}"><circle cx="60" cy="62" r="56"/></clipPath></defs><circle cx="60" cy="62" r="56" fill="#fff" stroke="#0f766e" stroke-width="3"/><g clip-path="url(#zc-${z})">${cirZoomInner(z)}</g></svg>`}
+function cirZoomSvg(z,lbl){return `<svg viewBox="0 0 120 130" class="cf-zm" role="img" aria-label="${lbl||ZT(z)}"><defs><clipPath id="zc-${z}"><circle cx="60" cy="62" r="56"/></clipPath></defs><circle cx="60" cy="62" r="56" fill="#fff" stroke="#0f766e" stroke-width="3"/><g clip-path="url(#zc-${z})">${cirZoomInner(z)}</g></svg>`}
 
 /* figura principal com nomes das partes */
-function cirTwoLines(t,x,y){const w=t.split(' ');let a=w.slice(),b=[];while(a.join(' ').length>b.join(' ').length+2&&a.length>1)b.unshift(a.pop());return `<text x="${x}" y="${y}" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">${a.join(' ')}${b.length?`<tspan x="${x}" dy="15">${b.join(' ')}</tspan>`:''}</text>`}
+function cirTwoLines(t,x,y){const w=t.split(' '),L=[];let cur='';const max=t.length>30?17:Math.max(12,Math.ceil(t.length/2)+2);w.forEach(v=>{if(cur&&(cur+' '+v).length>max){L.push(cur);cur=v}else cur=cur?cur+' '+v:v});if(cur)L.push(cur);return `<text x="${x}" y="${y}" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">${L.map((l,k)=>k?`<tspan x="${x}" dy="15">${l}</tspan>`:l).join('')}</text>`}
 function cirFig(it){
-  const o=it.d,W=340,Hh=o.bulldog?330:Math.round(150+(o.H||230)*1.25+40);
-  let body,parts;
-  if(o.bulldog){body=cirBulldog(165,190,1.4);parts=[['Mandíbula',165,90],['Mola',165,186],['Hastes',139,275]]}
-  else{const c=cirClamp(o,165,150,1.25);body=c.svg;
-    parts=[['Ponta',c.jaw.tip[0],c.jaw.tip[1]],[o.jawLbl||'Mandíbula',c.jaw.mid[0],c.jaw.mid[1]],['Articulação',c.lock[0]-8,c.lock[1]],['Hastes',c.shank[0],c.shank[1]],['Cremalheira',c.rat[0]-14,c.rat[1]],['Anéis',c.ring[0]-c.rr+2,c.ring[1]]]}
-  let ly=[];parts.forEach(p=>{let y=Math.max(18,p[2]);ly.forEach(q=>{if(Math.abs(q-y)<24)y=q+24});ly.push(y);p.push(y)});
-  const lab=parts.map(([t,x,y,yy])=>`<path d="M90 ${yy}L${R(x-4)} ${R(y)}" stroke="#0f766e" stroke-width="1"/><circle cx="${R(x-3)}" cy="${R(y)}" r="2" fill="#0f766e"/><text x="86" y="${yy+4}" text-anchor="end" font-size="13" font-weight="700" fill="currentColor">${t}</text>`).join('');
-  const zx=272,zy=o.bulldog?110:250;
-  const zoom=`<g transform="translate(${zx-60} ${zy-62})">${cirZoomSvg(o.zoom).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')}</g>${cirTwoLines(ZOOM_TXT[o.zoom],zx,zy+80)}`;
-  const ref=o.bulldog?[175,100]:(c=>[c.jaw.mid[0]+8,c.jaw.mid[1]])(cirClamp(o,165,150,1.25));
-  const arrow=`<path d="M${R(ref[0]+6)} ${R(ref[1])}Q${zx-60} ${R((ref[1]+zy)/2-10)} ${zx-60} ${zy-8}" stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#cfar)"/>`;
+  const o=it.d,W=340;let Hh,body,parts,ref,zx=272,zy;
+  if(o.fig){const f=CIR_FIG[o.fig](o);Hh=f.H;body=f.svg;parts=f.parts;ref=f.ref;zy=f.zy||Math.min(250,Hh-110);if(f.zx)zx=f.zx}
+  else if(o.bulldog){Hh=330;body=cirBulldog(165,190,1.4);parts=[['Mandíbula',165,90],['Mola',165,186],['Hastes',139,275]];ref=[175,100];zy=110}
+  else{const c=cirClamp(o,165,150,1.25);body=c.svg;Hh=Math.round(150+(o.H||230)*1.25+40);zy=Math.min(250,Math.round(150+(o.H||230)*1.25-130));ref=[c.jaw.mid[0]+8,c.jaw.mid[1]];
+    parts=[['Ponta',c.jaw.tip[0],c.jaw.tip[1]],[o.jawLbl||'Mandíbula',c.jaw.mid[0],c.jaw.mid[1]],[o.lockLbl||'Articulação',c.lock[0]-8,c.lock[1]],['Hastes',c.shank[0],c.shank[1]]].concat(o.noRat?[]:[['Cremalheira',c.rat[0]-14,c.rat[1]]],[['Anéis',c.ring[0]-c.rr+2,c.ring[1]]])}
+  parts=parts.map(p=>p.slice(0,3));
+  const wrap=t=>{if(t.length<=12)return [t];const w=t.split(' ');let best=[t],bd=1e9;for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(' '),b=w.slice(i).join(' '),d=Math.max(a.length,b.length);if(d<bd){bd=d;best=[a,b]}}return best};
+  let ly=[],lh=0;parts.sort((a,b)=>a[2]-b[2]).forEach(p=>{const n=wrap(p[0]).length;let y=Math.max(n>1?24:18,p[2]);ly.forEach(([q,qn])=>{const gap=(qn+n)*12+2;if(Math.abs(q-y)<gap)y=q+gap});ly.push([y,n]);p.push(y)});
+  const lab=parts.map(([t,x,y,yy])=>{const L=wrap(t),fs=L.length>1||t.length>11?12:13;return `<path d="M90 ${yy}L${R(x-4)} ${R(y)}" stroke="#0f766e" stroke-width="1"/><circle cx="${R(x-3)}" cy="${R(y)}" r="2" fill="#0f766e"/><text x="86" y="${L.length>1?yy-3:yy+4}" text-anchor="end" font-size="${fs}" font-weight="700" fill="currentColor">${L.length>1?`${L[0]}<tspan x="86" dy="14">${L[1]}</tspan>`:t}</text>`}).join('');
+  const zoom=`<g transform="translate(${zx-60} ${zy-62})">${cirZoomSvg(o.zoom).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')}</g>${cirTwoLines(ZT(o.zoom),zx,zy+80)}`;
+  const arrow=`<path d="M${R(ref[0]+6)} ${R(ref[1])}Q${zx-60} ${R((ref[1]+zy)/2-10)} ${zx-60} ${zy+(ref[1]>zy?8:-8)}" stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#cfar)"/>`;
   return `<svg viewBox="0 0 ${W} ${Hh}" class="cf-svg" role="img" aria-label="Desenho: ${it.n} com o nome das partes"><defs><marker id="cfar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0f766e"/></marker></defs>${body}${lab}${arrow}${zoom}</svg>`;
 }
-function cirMini(o){if(o.bulldog)return `<svg viewBox="0 0 80 180" class="cf-mini">${cirBulldog(40,100,.75)}</svg>`;const c=cirClamp(o,40,78,.5);return `<svg viewBox="0 0 80 205" class="cf-mini" role="img">${c.svg}</svg>`}
+function cirMini(o){if(o.fig){const f=CIR_FIG[o.fig](o);return `<svg viewBox="${f.mini||'95 0 140 '+f.H}" class="cf-mini" role="img">${f.svg}</svg>`}if(o.bulldog)return `<svg viewBox="0 0 80 180" class="cf-mini">${cirBulldog(40,100,.75)}</svg>`;const c=cirClamp(o,40,78,.5);return `<svg viewBox="0 0 80 205" class="cf-mini" role="img">${c.svg}</svg>`}
 
 /* ---------- fichas ---------- */
 const KEL={J:70,wL:10,wT:4,H:230,serr:'part',zoom:'part'};
@@ -277,7 +282,7 @@ function cirCard(it){
 <header class="cf-h"><span class="cf-cat">${CIR_G[it.g]}</span><h3>${esc(it.n)}</h3></header>
 <div class="cf-g"><div class="cf-fig">${cirFig(it)}${vari}</div>
 <div class="cf-info">${box('serve','Para que serve',it.serve)}${box('cls','Classificação',it.cls)}${box('rec','Como reconhecer',it.rec)}${box('onde','Onde é utilizado',it.onde)}${box('tipos','Tipos e variações',it.tipos)}</div></div>
-<div class="cf-b"><div class="cf-nc"><h4>${cirIco('nc')}Não confunda</h4><p class="cf-vs"><b>${esc(nc.a[0])}</b> × <b>${esc(nc.b[0])}</b></p><div class="cf-pair"><figure>${cirZoomSvg(nc.a[1])}<figcaption><b>${esc(nc.a[0])}:</b> ${ZOOM_TXT[nc.a[1]].toLowerCase()}</figcaption></figure><figure>${cirZoomSvg(nc.b[1])}<figcaption><b>${esc(nc.b[0])}:</b> ${ZOOM_TXT[nc.b[1]].toLowerCase()}</figcaption></figure></div><p>${esc(nc.t)}</p></div>
+<div class="cf-b"><div class="cf-nc"><h4>${cirIco('nc')}Não confunda</h4><p class="cf-vs"><b>${esc(nc.a[0])}</b> × <b>${esc(nc.b[0])}</b></p><div class="cf-pair"><figure>${cirZoomSvg(nc.a[1])}<figcaption><b>${esc(nc.a[0])}:</b> ${ZT(nc.a[1]).toLowerCase()}</figcaption></figure><figure>${cirZoomSvg(nc.b[1])}<figcaption><b>${esc(nc.b[0])}:</b> ${ZT(nc.b[1]).toLowerCase()}</figcaption></figure></div><p>${esc(nc.t)}</p></div>
 <div class="cf-dica"><h4>${cirIco('dica')}Dica de memorização</h4><p>${esc(it.dica)}</p></div></div>
 <p class="cf-foot">Desenho ilustrativo, fora de escala. Modelos e tamanhos variam conforme o fabricante. Material de estudo para prática supervisionada.</p>
 <div class="cf-act"><button class="btn ghost" data-cirq="${it.id}">Treinar no quiz</button></div>
