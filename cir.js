@@ -274,7 +274,7 @@ function cirCard(it){
   const vari=it.vari?`<div class="cf-var"><p class="cf-pill">Variações</p><div>${it.vari.map(([t,o])=>`<figure>${cirMini(o)}<figcaption>${t}</figcaption></figure>`).join('')}</div></div>`:'';
   const nc=it.nc;
   return `<article class="cf" id="cf-${it.id}">
-<header class="cf-h"><span class="cf-n">${it.num}</span><span class="cf-cat">Instrumento ${String(it.num).padStart(3,'0')} · ${CIR_G[it.g]}</span><h3>${esc(it.n)}</h3></header>
+<header class="cf-h"><span class="cf-cat">${CIR_G[it.g]}</span><h3>${esc(it.n)}</h3></header>
 <div class="cf-g"><div class="cf-fig">${cirFig(it)}${vari}</div>
 <div class="cf-info">${box('serve','Para que serve',it.serve)}${box('cls','Classificação',it.cls)}${box('rec','Como reconhecer',it.rec)}${box('onde','Onde é utilizado',it.onde)}${box('tipos','Tipos e variações',it.tipos)}</div></div>
 <div class="cf-b"><div class="cf-nc"><h4>${cirIco('nc')}Não confunda</h4><p class="cf-vs"><b>${esc(nc.a[0])}</b> × <b>${esc(nc.b[0])}</b></p><div class="cf-pair"><figure>${cirZoomSvg(nc.a[1])}<figcaption><b>${esc(nc.a[0])}:</b> ${ZOOM_TXT[nc.a[1]].toLowerCase()}</figcaption></figure><figure>${cirZoomSvg(nc.b[1])}<figcaption><b>${esc(nc.b[0])}:</b> ${ZOOM_TXT[nc.b[1]].toLowerCase()}</figcaption></figure></div><p>${esc(nc.t)}</p></div>
@@ -291,7 +291,7 @@ function renderCir(){
   const q=norm($('#cir-q').value.trim());
   const items=CIR.filter(it=>(!CIRS.g||it.g===CIRS.g)&&(!q||norm([it.n,it.serve,it.rec,it.onde,it.tipos].join(' ')).includes(q)));
   $('#cir-count').textContent=`${items.length} ${items.length===1?'ficha':'fichas'}`;
-  $('#cir-idx').innerHTML=items.map(it=>`<button class="cf-ix" data-cir="${it.id}"><span>${it.num}</span>${esc(it.n)}</button>`).join('');
+  $('#cir-idx').innerHTML=items.map(it=>`<button class="cf-ix" data-cir="${it.id}">${esc(it.n)}</button>`).join('');
   box.innerHTML=items.length?items.map(cirCard).join(''):`<div class="gl-empty">Nenhum instrumento encontrado.</div>`;
 }
 function openCir(id){CIRS.g='';if($('#cir-q'))$('#cir-q').value='';go('cir');setTimeout(()=>{const el=document.getElementById('cf-'+id);if(el)el.scrollIntoView({block:'start'})},60)}
