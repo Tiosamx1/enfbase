@@ -85,13 +85,16 @@ function cirZoomSvg(z,lbl){return `<svg viewBox="0 0 120 130" class="cf-zm" role
 
 /* figura principal com nomes das partes */
 function cirTwoLines(t,x,y){const w=t.split(' '),L=[];let cur='';const max=t.length>30?17:Math.max(12,Math.ceil(t.length/2)+2);w.forEach(v=>{if(cur&&(cur+' '+v).length>max){L.push(cur);cur=v}else cur=cur?cur+' '+v:v});if(cur)L.push(cur);return `<text x="${x}" y="${y}" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">${L.map((l,k)=>k?`<tspan x="${x}" dy="15">${l}</tspan>`:l).join('')}</text>`}
-function cirFig(it){
-  const o=it.d,W=340;let Hh,body,parts,ref,zx=272,zy;
+function cirBody(it){
+  const o=it.d;let Hh,body,parts,ref,zx=272,zy;
   if(o.fig){const f=CIR_FIG[o.fig](o);Hh=f.H;body=f.svg;parts=f.parts;ref=f.ref;zy=f.zy||Math.min(250,Hh-110);if(f.zx)zx=f.zx}
   else if(o.bulldog){Hh=330;body=cirBulldog(165,190,1.4);parts=[['Mandíbula',165,90],['Mola',165,186],['Hastes',139,275]];ref=[175,100];zy=110}
   else{const c=cirClamp(o,165,150,1.25);body=c.svg;Hh=Math.round(150+(o.H||230)*1.25+40);zy=Math.min(250,Math.round(150+(o.H||230)*1.25-130));ref=[c.jaw.mid[0]+8,c.jaw.mid[1]];
     parts=[['Ponta',c.jaw.tip[0],c.jaw.tip[1]],[o.jawLbl||'Mandíbula',c.jaw.mid[0],c.jaw.mid[1]],[o.lockLbl||'Articulação',c.lock[0]-8,c.lock[1]],['Hastes',c.shank[0],c.shank[1]]].concat(o.noRat?[]:[['Cremalheira',c.rat[0]-14,c.rat[1]]],[['Anéis',c.ring[0]-c.rr+2,c.ring[1]]])}
-  parts=parts.map(p=>p.slice(0,3));
+  return {Hh,body,parts:parts.map(p=>p.slice(0,3)),ref,zx,zy};
+}
+function cirFig(it){
+  const o=it.d,W=340;let {Hh,body,parts,ref,zx,zy}=cirBody(it);
   const wrap=t=>{if(t.length<=12)return [t];const w=t.split(' ');let best=[t],bd=1e9;for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(' '),b=w.slice(i).join(' '),d=Math.max(a.length,b.length);if(d<bd){bd=d;best=[a,b]}}return best};
   let ly=[],lh=0;parts.sort((a,b)=>a[2]-b[2]).forEach(p=>{const n=wrap(p[0]).length;let y=Math.max(n>1?24:18,p[2]);ly.forEach(([q,qn])=>{const gap=(qn+n)*12+2;if(Math.abs(q-y)<gap)y=q+gap});ly.push([y,n]);p.push(y)});
   const lab=parts.map(([t,x,y,yy])=>{const L=wrap(t),fs=L.length>1||t.length>11?12:13;return `<path d="M90 ${yy}L${R(x-4)} ${R(y)}" stroke="#0f766e" stroke-width="1"/><circle cx="${R(x-3)}" cy="${R(y)}" r="2" fill="#0f766e"/><text x="86" y="${L.length>1?yy-3:yy+4}" text-anchor="end" font-size="${fs}" font-weight="700" fill="currentColor">${L.length>1?`${L[0]}<tspan x="86" dy="14">${L[1]}</tspan>`:t}</text>`}).join('');

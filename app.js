@@ -599,9 +599,11 @@ function renderQuizHome(){
   QZ.active=false;
   const head=`<header class="top"><h1 class="h1p">Quiz</h1><p class="subp">${bank().length} perguntas sobre medicamentos, instrumentos, instrumental cirúrgico e PCR</p></header>
   <div class="seg" role="tablist"><button id="qt-play" role="tab" aria-selected="${QZ.tab==='play'}">Praticar</button><button id="qt-int" role="tab" aria-selected="${QZ.tab==='int'}">Interativo</button><button id="qt-perf" role="tab" aria-selected="${QZ.tab==='perf'}">Desempenho</button></div>`;
-  $('#quiz').innerHTML=head+(QZ.tab==='play'?playHtml():QZ.tab==='int'?'<div id="mani"></div>':perfHtml());
+  $('#quiz').innerHTML=head+(QZ.tab==='play'?playHtml():QZ.tab==='int'?`<div class="opt-group int-sel" role="tablist"><button class="chip" data-it="mani" aria-pressed="${QZ.itab!=='cir'}">Manequim: eletrodos</button><button class="chip" data-it="cir" aria-pressed="${QZ.itab==='cir'}">Instrumentos</button></div>`+(QZ.itab==='cir'?'<div id="cirint"></div>':'<div id="mani"></div>'):perfHtml());
   $('#qt-int').onclick=()=>{QZ.tab='int';renderQuizHome()};
-  if(QZ.tab==='int'&&typeof renderMani==='function')renderMani();
+  document.querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>{QZ.itab=b.dataset.it;renderQuizHome()});
+  if(QZ.tab==='int'&&QZ.itab!=='cir'&&typeof renderMani==='function')renderMani();
+  if(QZ.tab==='int'&&QZ.itab==='cir'&&typeof renderCirInt==='function')renderCirInt();
   $('#qt-play').onclick=()=>{QZ.tab='play';QZ.confirm=false;renderQuizHome()};
   $('#qt-perf').onclick=()=>{QZ.tab='perf';renderQuizHome()};
   if(QZ.tab==='play'){
