@@ -93,7 +93,7 @@ function ciPedNew(){const p=PED[Math.floor(Math.random()*PED.length)];const ok=p
 function ciPedHtml(){if(!CI.r)ciPedNew();const r=CI.r;
   return `<div class="ci-ask"><span class="ci-ico" aria-hidden="true">🩺</span><div><p class="fld-label">O cirurgião pede:</p><p class="ci-q">"${esc(r.p[0])}"</p></div></div>
 <div class="ci-grid">${r.tiles.map(id=>{const it=ciIt(id),st=!r.done?'':r.p[1].includes(id)&&(id===r.pick||id===r.right)?' ok':id===r.pick?' no':' dim';
-  return `<button class="ci-tile${st}" data-t="${id}" ${r.done?'disabled':''} aria-label="${r.done?esc(it.n):'Instrumento sem nome'}">${cirMini(it.d)}<span>${r.done?esc(it.n):'?'}</span></button>`}).join('')}</div>
+  return `<button class="ci-tile${st}" data-t="${id}" ${r.done?'disabled':''} aria-label="${esc(it.n)}">${cirMini(it.d)}<span>${esc(it.n)}</span></button>`}).join('')}</div>
 ${r.done?ciPedFb():''}`}
 function ciPedFb(){const r=CI.r,ok=r.p[1].includes(r.pick),it=ciIt(r.right),w=ciIt(r.pick);
   return `<div class="fb ${ok?'ok':'no'}"><h3>${ok?'Correto!':'Não era esse'}</h3><p>${ok?'':`Você pegou <b>${esc(w.n)}</b>. O certo era <b>${esc(it.n)}</b>. `}${esc(r.p[2])}</p>${ok?'':ciNc(it)}<div class="ci-act">${ciSee(r.right)}<button class="btn" id="ci-next">Próximo pedido</button></div></div>`}
