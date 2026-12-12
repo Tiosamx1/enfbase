@@ -1,6 +1,6 @@
 const G={atb:'Antimicrobianos',cv:'Cardiovascular',dor:'Dor e sedação',anest:'Anestesia e intubação',gi:'Digestivo',resp:'Respiratório',ele:'Eletrólitos e soluções',coag:'Coagulação',neuro:'Neuro e psiquiatria',hor:'Hormônios e corticoides',ant:'Antídotos',out:'Outros'};
-const CAT={cls:'Identificação de classe do fármaco',ind:'Indicação (para que serve)',dil:'Diluição e reconstituição',pos:'Posologia',ae:'Efeitos adversos',ant:'Antídotos e compatibilidade',ins:'Instrumentos e instrumental cirúrgico',pcr:'PCR e Arritmias'};
-const CATS={cls:'Classe',ind:'Indicação',dil:'Diluição',pos:'Posologia',ae:'Efeitos adversos',ant:'Antídotos',ins:'Instrumentos',pcr:'PCR'};
+const CAT={cls:'Identificação de classe do fármaco',ind:'Indicação (para que serve)',dil:'Diluição e reconstituição',pos:'Posologia',ae:'Efeitos adversos',ant:'Antídotos e compatibilidade',ins:'Instrumentos e instrumental cirúrgico',calc:'Cálculo de dose',pcr:'PCR e Arritmias'};
+const CATS={cls:'Classe',ind:'Indicação',dil:'Diluição',pos:'Posologia',ae:'Efeitos adversos',ant:'Antídotos',ins:'Instrumentos',calc:'Cálculo',pcr:'PCR'};
 const CLS_IDS=['Cefazolina#1','Cefepima#1','Meropenem#0'];
 const ROLES=['Estudante de enfermagem','Técnico(a) de enfermagem','Enfermeiro(a)','Estudante de medicina','Médico(a)','Estudante de farmácia','Farmacêutico(a)','Professor(a)','Outro'];
 const $=s=>document.querySelector(s);
@@ -260,7 +260,7 @@ function renderHome(){
    ['instr','instr','','Instrumentos',`${nIn} materiais: jelcos, agulhas, sondas e mais`],
    ['cir','instr','c-green','Instrumental cirúrgico',`${typeof CIR!=='undefined'?CIR.length:0} fichas com desenho, partes e "não confunda"`,'Novo'],
    ['termos','book','','Termos técnicos',`${nGl.toLocaleString('pt-BR')} termos, siglas e prefixos`],
-   ['calc','calc','c-amber','Cálculos','Gotejamento, regra de três e drogas em BIC'],
+   ['calc','calc','c-amber','Cálculos','Cálculo de dose, gotejamento e drogas em BIC'],
    ['tabela','ytab','','Compatibilidade em Y','Veja se dois medicamentos podem correr juntos'],
    ['fav','star','c-amber','Favoritos',S.fav.length?`${S.fav.length} medicamento${S.fav.length>1?'s':''} salvo${S.fav.length>1?'s':''}`:'Marque fichas com a estrela para revisar']
   ];
@@ -578,6 +578,7 @@ function bank(){
     out.push({id:'y#'+n,cat:'ant',d,text:`Segundo a planilha de compatibilidade, qual destes é INCOMPATÍVEL em Y com ${n}?`,ok:inc,opts:[inc,...shuffle(b.C).slice(0,3)],exp:`${inc} é incompatível em Y com ${n}. Use via separada ou lave a via antes e depois.`})});
   if(typeof INSTR_Q!=='undefined')INSTR_Q.forEach((q,i)=>{const it=INSTR.find(x=>x.id===q[0]);out.push({id:'in#'+i,cat:'ins',d:null,ins:q[0],insN:it?it.n:'',text:q[1],ok:q[2],opts:[q[2],q[3],q[4],q[5]],exp:q[6]})});
   if(typeof CIR_Q!=='undefined')CIR_Q.forEach((q,i)=>{const it=CIR.find(x=>x.id===q[0]);out.push({id:'ci#'+i,cat:'ins',d:null,cir:q[0],insN:it?it.n:'',text:q[1],ok:q[2],opts:[q[2],q[3],q[4],q[5]],exp:q[6]})});
+  if(typeof CALC_Q!=='undefined')CALC_Q.forEach((q,i)=>out.push({id:'ca#'+i,cat:'calc',d:null,calc:1,text:q[0],ok:q[1],opts:[q[1],q[2],q[3],q[4]],exp:q[5]}));
   if(typeof PCR_Q!=='undefined')PCR_Q.forEach((q,i)=>out.push({id:'pc#'+i,cat:'pcr',d:null,pcr:1,img:q[6]||'',text:q[0],ok:q[1],opts:[q[1],q[2],q[3],q[4]],exp:q[5]}));
   return BANK=out;
 }
@@ -597,7 +598,7 @@ const lv=p=>p==null?'lv-none':p>=70?'lv-ok':p>=50?'lv-mid':'lv-low';
 const pct=s=>s&&s[1]?Math.round(s[0]/s[1]*100):null;
 function renderQuizHome(){
   QZ.active=false;
-  const head=`<header class="top"><h1 class="h1p">Quiz</h1><p class="subp">${bank().length} perguntas sobre medicamentos, instrumentos, instrumental cirúrgico e PCR</p></header>
+  const head=`<header class="top"><h1 class="h1p">Quiz</h1><p class="subp">${bank().length} perguntas sobre medicamentos, cálculo de dose, instrumentos e PCR</p></header>
   <div class="seg" role="tablist"><button id="qt-play" role="tab" aria-selected="${QZ.tab==='play'}">Praticar</button><button id="qt-int" role="tab" aria-selected="${QZ.tab==='int'}">Interativo</button><button id="qt-perf" role="tab" aria-selected="${QZ.tab==='perf'}">Desempenho</button></div>`;
   $('#quiz').innerHTML=head+(QZ.tab==='play'?playHtml():QZ.tab==='int'?`<div class="opt-group int-sel" role="tablist"><button class="chip" data-it="mani" aria-pressed="${QZ.itab!=='cir'}">Manequim: eletrodos</button><button class="chip" data-it="cir" aria-pressed="${QZ.itab==='cir'}">Instrumentos</button></div>`+(QZ.itab==='cir'?'<div id="cirint"></div>':'<div id="mani"></div>'):perfHtml());
   $('#qt-int').onclick=()=>{QZ.tab='int';renderQuizHome()};
@@ -661,9 +662,9 @@ function answer(i){
   $('#qz-sc').textContent=`${QZ.i+1} / ${QZ.list.length} · ${QZ.score} acertos`;
   $('#qz-fb').innerHTML=`<div class="fb ${right?'ok':'no'}"><h3>${right?'Correto':'Resposta incorreta'}</h3>
     ${right?'':`<p><strong>Certa:</strong> ${esc(q.ok)}</p>`}<p>${esc(q.exp||'')}</p>
-    <button class="link" id="qz-see">${q.d?'Ver ficha de '+esc(q.d.n):q.pcr?'Ver na aba PCR e Arritmias':'Ver '+esc(q.insN||'instrumento')}</button></div>
+    <button class="link" id="qz-see">${q.d?'Ver ficha de '+esc(q.d.n):q.pcr?'Ver na aba PCR e Arritmias':q.calc?'Abrir a calculadora de dose':'Ver '+esc(q.insN||'instrumento')}</button></div>
     <button class="btn next" id="qz-next">${last?'Ver resultado':'Próxima pergunta'}</button>`;
-  $('#qz-see').onclick=()=>q.d?openDetail(q.d.id):q.pcr?go('pcr'):q.cir?openCir(q.cir):openInstr(q.ins);
+  $('#qz-see').onclick=()=>q.d?openDetail(q.d.id):q.pcr?go('pcr'):q.calc?go('calc'):q.cir?openCir(q.cir):openInstr(q.ins);
   $('#qz-next').onclick=()=>{if(last)finish();else{QZ.i++;renderQ()}window.scrollTo(0,0)};
   $('#qz-next').scrollIntoView({block:'nearest',behavior:'smooth'});
 }
@@ -678,7 +679,7 @@ function finish(){
     <div class="ring-wrap"><svg class="ring" viewBox="0 0 170 170" width="170" height="170" aria-hidden="true"><circle class="trk" cx="85" cy="85" r="${R}"/><circle class="val" cx="85" cy="85" r="${R}" stroke="${col}" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p/100)}" style="--full:${C}"/></svg><p class="big"><span><span id="res-n">${s}</span><small>/${n}</small></span></p></div>
     <p style="font-weight:700;margin:0">${p}% de acertos</p><p style="color:var(--muted);margin:6px 0 0">${msg}</p>
     <div class="actions" style="justify-content:center">${QZ.wrong.length?`<button class="btn wide" id="qz-redo">Refazer os ${QZ.wrong.length} erros</button>`:''}<button class="btn ghost wide" id="qz-new">Novo quiz</button><button class="btn ghost wide" id="qz-perf">Ver desempenho</button></div></div>
-  ${QZ.wrong.length?`<div class="panel"><h2>Para revisar</h2><div class="review">${QZ.wrong.map(q=>`<div class="it"><p>${esc(q.text)}</p><p class="ans">${esc(q.ok)}</p>${q.d?`<button class="link" style="margin-top:4px" data-id="${q.d.id}">Ver ficha</button>`:q.pcr?`<button class="link" style="margin-top:4px" data-go="pcr">Ver na aba PCR</button>`:q.cir?`<button class="link" style="margin-top:4px" data-cir-open="${q.cir}">Ver ficha do instrumento</button>`:`<button class="link" style="margin-top:4px" data-ins="${q.ins}">Ver instrumento</button>`}</div>`).join('')}</div></div>`:''}`;
+  ${QZ.wrong.length?`<div class="panel"><h2>Para revisar</h2><div class="review">${QZ.wrong.map(q=>`<div class="it"><p>${esc(q.text)}</p><p class="ans">${esc(q.ok)}</p>${q.d?`<button class="link" style="margin-top:4px" data-id="${q.d.id}">Ver ficha</button>`:q.pcr?`<button class="link" style="margin-top:4px" data-go="pcr">Ver na aba PCR</button>`:q.calc?`<button class="link" style="margin-top:4px" data-go="calc">Abrir a calculadora</button>`:q.cir?`<button class="link" style="margin-top:4px" data-cir-open="${q.cir}">Ver ficha do instrumento</button>`:`<button class="link" style="margin-top:4px" data-ins="${q.ins}">Ver instrumento</button>`}</div>`).join('')}</div></div>`:''}`;
   countUp($('#res-n'),s);if(p>=70)setTimeout(confetti,350);
   const ids=QZ.wrong.map(q=>q.id);
   const r=$('#qz-redo');if(r)r.onclick=()=>{startQuiz({ids,n:ids.length});window.scrollTo(0,0)};
@@ -692,15 +693,27 @@ const fmt=(v,d=1)=>isFinite(v)?v.toLocaleString('pt-BR',{maximumFractionDigits:d
 const box=(l,v)=>`<div><span>${l}</span><strong>${v}</strong></div>`;
 function calcG(){const v=num('#g-v'),t=num('#g-t');const ok=v>0&&t>0;
   $('#g-out').innerHTML=box('Macrogotas/min',ok?fmt(v/(t*3),0):'—')+box('Microgotas/min',ok?fmt(v/t,0):'—')+box('mL/h (BIC)',ok?fmt(v/t,1):'—')}
-function calcR(){const p=num('#r-p'),a=num('#r-a'),m=num('#r-m');const ok=p>0&&a>0&&m>0;
-  $('#r-out').innerHTML=box('Aspirar',ok?fmt(p*m/a,2)+' mL':'—')+box('Concentração',ok?fmt(a/m,2)+' /mL':'—')}
+const DU={mcg:.001,mg:1,g:1000};
+function calcR(){const q=num('#d-q'),v=num('#d-v'),p=num('#d-p'),u1=$('#d-u1').value,u2=$('#d-u2').value;
+  const out=$('#d-out'),st=$('#d-steps');
+  if(!(q>0&&v>0&&p>0)){out.innerHTML=box('Aspirar','—')+box('Concentração','—');st.innerHTML='<p>Preencha os três campos com números maiores que zero (pode usar vírgula: 0,5).</p>';return}
+  if((u1 in DU)!==(u2 in DU)||(!(u1 in DU)&&u1!==u2)){out.innerHTML=box('Aspirar','—')+box('Concentração',fmt(q/v,3)+' '+u1+'/mL');st.innerHTML=`<p class="warn">Unidades diferentes (${u1} e ${u2}) não podem ser convertidas. Confira a prescrição e o rótulo.</p>`;return}
+  const pc=u1 in DU?p*DU[u2]/DU[u1]:p;const ml=pc*v/q,fr=Math.ceil(pc/q-1e-9);
+  out.innerHTML=box('Aspirar',fmt(ml,2)+' mL')+box('Concentração',fmt(q/v,3)+' '+u1+'/mL')+(fr>1?box('Frascos necessários',fr):'');
+  const f=x=>fmt(x,3);
+  st.innerHTML=(u1!==u2?`<p>Primeiro, mesma unidade: ${f(p)} ${u2} = <b>${f(pc)} ${u1}</b>.</p>`:'')+
+  `<p>Regra de três:</p><div class="rule"><span>${f(q)} ${u1}</span><span>—</span><span>${f(v)} mL</span><span>${f(pc)} ${u1}</span><span>—</span><span>x mL</span></div>
+  <p>x = ${f(pc)} × ${f(v)} ÷ ${f(q)} = <b>${fmt(ml,2)} mL</b></p>`+
+  (fr>1?`<p class="warn">A dose é maior que um frasco: serão necessários ${fr} frascos (${f(fr*v)} mL disponíveis).</p>`:'')+
+  (ml<0.1?`<p class="warn">Volume muito pequeno (menos de 0,1 mL): difícil de medir com precisão. Confira a prescrição e a necessidade de diluir antes.</p>`:ml<1?`<p class="tip">Volume menor que 1 mL: use seringa de 1 mL (graduada em 0,01 mL) para medir.</p>`:'')+
+  `<p class="tip">Confira sempre com a prescrição e com a dupla checagem quando o medicamento for de alta vigilância.</p>`}
 const SOL=[['Noradrenalina 16 mg / 250 mL',16,250,0.1],['Adrenalina 4 mg / 250 mL',4,250,0.05],['Dobutamina 250 mg / 250 mL',250,250,5],['Dopamina 250 mg / 250 mL',250,250,5],['Nitroprussiato 50 mg / 250 mL',50,250,0.5],['Personalizada',0,0,0]];
 $('#b-s').innerHTML=SOL.map((s,i)=>`<option value="${i}">${s[0]}</option>`).join('');
 function setSol(){const s=SOL[+$('#b-s').value];if(s[1]){$('#b-mg').value=s[1];$('#b-vol').value=s[2];$('#b-d').value=s[3]}calcB()}
 function calcB(){const mg=num('#b-mg'),vol=num('#b-vol'),d=num('#b-d'),w=num('#b-w');const c=mg*1000/vol;const ok=mg>0&&vol>0&&d>0&&w>0;
   $('#b-out').innerHTML=box('Vazão',ok?fmt(d*w*60/c,1)+' mL/h':'—')+box('Concentração',mg>0&&vol>0?fmt(c,1)+' mcg/mL':'—')}
 ['#g-v','#g-t'].forEach(i=>$(i).addEventListener('input',calcG));
-['#r-p','#r-a','#r-m'].forEach(i=>$(i).addEventListener('input',calcR));
+['#d-q','#d-v','#d-p','#d-u1','#d-u2'].forEach(i=>{$(i).addEventListener('input',calcR);$(i).addEventListener('change',calcR)});
 ['#b-mg','#b-vol','#b-d','#b-w'].forEach(i=>$(i).addEventListener('input',calcB));
 $('#b-s').addEventListener('change',setSol);
 calcG();calcR();setSol();

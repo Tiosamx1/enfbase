@@ -534,6 +534,10 @@ details.pcr-topic{display:block;padding:0}
 .ci-nc{margin-top:10px}.ci-nc .cf-pair svg{width:100px}
 .ci-act{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:12px}
 @media (max-width:520px){.ci-grid{grid-template-columns:repeat(2,1fr)}.ci-tile.sm{width:88px}.ci-tile.sm svg{height:80px}.ci-bins{grid-template-columns:1fr 1fr}.ci-bin{min-height:80px}}
+.dz .dz-u{display:flex;gap:6px}.dz .dz-u input{flex:1;min-width:0}.dz .dz-u select{width:auto;flex:none}
+.dz-steps{margin-top:12px;background:var(--surface-2);border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.6}
+.dz-steps p{margin:0}.dz-steps .rule{font-family:var(--f-mono);font-size:14px;display:grid;grid-template-columns:auto auto auto;gap:2px 14px;justify-content:start;margin:6px 0}
+.dz-steps .warn{color:var(--bad);font-weight:600;margin-top:6px}.dz-steps .tip{color:var(--muted);font-size:13.5px;margin-top:6px}
 </style>
 </head>
 <body>
@@ -655,9 +659,15 @@ details.pcr-topic{display:block;padding:0}
 <p class="note">Fotos reais do Wikimedia Commons, usadas conforme a licença indicada em cada uma (os itens sem foto livre adequada têm desenho ilustrativo). Cores e tamanhos podem variar entre fabricantes: confira sempre a embalagem e o protocolo da sua instituição.</p></div>
 </section>
 <section id="v-calc" class="view" hidden><div class="wrap">
-<header class="top"><h1 class="h1p">Cálculos</h1><p class="subp">Gotejamento, dose e bomba de infusão</p></header>
+<header class="top"><h1 class="h1p">Cálculos</h1><p class="subp">Dose, gotejamento e bomba de infusão</p></header>
 <div class="panel"><h2>Gotejamento</h2><p class="sub">Volume a infundir em um tempo determinado.</p><div class="calc"><div class="field"><label for="g-v">Volume (mL)</label><input id="g-v" type="number" inputmode="decimal" value="500"></div><div class="field"><label for="g-t">Tempo (horas)</label><input id="g-t" type="number" inputmode="decimal" value="8"></div></div><div class="out" id="g-out"></div><p class="formula">macrogotas/min = V ÷ (T × 3)<br>microgotas/min = V ÷ T · 1 mL = 20 gotas = 60 microgotas</p></div>
-<div class="panel"><h2>Quantos mL aspirar</h2><p class="sub">Regra de três entre a dose prescrita e a apresentação disponível.</p><div class="calc"><div class="field full"><label for="r-p">Dose prescrita (mg, UI ou mEq)</label><input id="r-p" type="number" inputmode="decimal" value="120"></div><div class="field"><label for="r-a">Ampola contém</label><input id="r-a" type="number" inputmode="decimal" value="240"></div><div class="field"><label for="r-m">Em quantos mL</label><input id="r-m" type="number" inputmode="decimal" value="10"></div></div><div class="out" id="r-out"></div><p class="formula">mL = dose prescrita × mL da ampola ÷ quantidade na ampola</p></div>
+<div class="panel" id="dose-calc"><h2>Cálculo de dose</h2><p class="sub">Quantos mL aspirar do frasco ou da ampola para dar a dose prescrita.</p>
+<p class="fld-label">1. O que diz o rótulo do frasco/ampola</p>
+<div class="calc dz"><div class="field"><label for="d-q">Contém</label><div class="dz-u"><input id="d-q" type="text" inputmode="decimal" value="15" autocomplete="off"><select id="d-u1" aria-label="Unidade"><option selected>mg</option><option>mcg</option><option>g</option><option>UI</option><option>mEq</option></select></div></div><div class="field"><label for="d-v">Em quantos mL</label><input id="d-v" type="text" inputmode="decimal" value="5" autocomplete="off"></div></div>
+<p class="fld-label" style="margin-top:12px">2. Dose prescrita (quanto o paciente vai tomar)</p>
+<div class="calc dz"><div class="field full"><label for="d-p">Dose</label><div class="dz-u"><input id="d-p" type="text" inputmode="decimal" value="10" autocomplete="off"><select id="d-u2" aria-label="Unidade"><option selected>mg</option><option>mcg</option><option>g</option><option>UI</option><option>mEq</option></select></div></div></div>
+<div class="out" id="d-out"></div><div class="dz-steps" id="d-steps"></div>
+<p class="formula">mL a aspirar = dose prescrita × mL do frasco ÷ quantidade do frasco</p></div>
 <div class="panel"><h2>Droga vasoativa em BIC</h2><p class="sub">Converte dose em mcg/kg/min para mL/h.</p><div class="calc"><div class="field full"><label for="b-s">Solução</label><select id="b-s"></select></div><div class="field"><label for="b-mg">Total da droga (mg)</label><input id="b-mg" type="number" inputmode="decimal"></div><div class="field"><label for="b-vol">Volume final (mL)</label><input id="b-vol" type="number" inputmode="decimal"></div><div class="field"><label for="b-d">Dose (mcg/kg/min)</label><input id="b-d" type="number" inputmode="decimal" value="0.1" step="0.01"></div><div class="field"><label for="b-w">Peso (kg)</label><input id="b-w" type="number" inputmode="decimal" value="70"></div></div><div class="out" id="b-out"></div><p class="formula">mL/h = dose × peso × 60 ÷ concentração (mcg/mL)</p></div>
 <p class="note">Confira sempre com a prescrição e a padronização de soluções do seu hospital.</p>
 </div></section>
@@ -725,6 +735,7 @@ details.pcr-topic{display:block;padding:0}
 <script src="/cir_sin.js"></script>
 <script src="/cir_esp.js"></script>
 <script src="/cirint.js"></script>
+<script src="/calcq.js"></script>
 <script src="/app.js"></script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}</script>
 </body>
