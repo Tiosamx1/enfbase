@@ -538,6 +538,12 @@ details.pcr-topic{display:block;padding:0}
 .dz-steps{margin-top:12px;background:var(--surface-2);border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.6}
 .dz-steps p{margin:0}.dz-steps .rule{font-family:var(--f-mono);font-size:14px;display:grid;grid-template-columns:auto auto auto;gap:2px 14px;justify-content:start;margin:6px 0}
 .dz-steps .warn{color:var(--bad);font-weight:600;margin-top:6px}.dz-steps .tip{color:var(--muted);font-size:13.5px;margin-top:6px}
+.chq-wrap{overflow-x:auto;margin-top:10px;border:1px solid var(--line);border-radius:12px}
+.chq-tab{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+.chq-tab th,.chq-tab td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:center}
+.chq-tab th{background:var(--surface-2);font-size:12.5px;color:var(--muted)}
+.chq-tab td:first-child,.chq-tab th:first-child,.chq-tab td:nth-child(2),.chq-tab th:nth-child(2){text-align:left}
+.chq-tab tr:last-child td{border-bottom:0}
 </style>
 </head>
 <body>
@@ -605,7 +611,7 @@ details.pcr-topic{display:block;padding:0}
 <p class="credit-foot">EnfBase · criado por <b>Thiago Moreira Chaves</b>, Estudante de Enfermagem</p></div>
 </section>
 <section id="v-pcr" class="view" hidden><div class="wrap">
-<header class="top"><h1 class="h1p">PCR e Arritmias</h1><p class="subp">Parada cardiorrespiratória, causas reversíveis, ritmos e arritmias</p></header>
+<header class="top"><h1 class="h1p">PCR e Arritmias</h1><p class="subp">Parada cardiorrespiratória, ritmos, arritmias e tipos de choque</p></header>
 <div id="pcr-list"></div>
 <p class="note">Conteúdo educacional baseado nas diretrizes de ressuscitação. Na prática, siga o protocolo da sua instituição e a equipe de emergência.</p>
 </div></section>
@@ -726,6 +732,7 @@ details.pcr-topic{display:block;padding:0}
 <script src="/glos7.js"></script>
 <script src="/instr.js"></script>
 <script src="/pcr.js"></script>
+<script src="/choque.js"></script>
 <script src="/mani.js"></script>
 <script src="/cir.js"></script>
 <script src="/cirdraw.js"></script>

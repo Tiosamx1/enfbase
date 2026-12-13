@@ -256,7 +256,7 @@ function renderHome(){
   const C=[
    ['guia','pill','',`Guia de medicamentos`,`${D.length} fichas: diluição, doses, vias e antídotos`],
    ['quiz','quiz','c-green','Quiz',`${bank().length} perguntas com desempenho por matéria`],
-   ['pcr','pcr','c-red','PCR e Arritmias','5 Hs e 5 Ts, ritmos chocáveis e arritmias','Novo'],
+   ['pcr','pcr','c-red','PCR e Arritmias','Ritmos, arritmias, 5 Hs e 5 Ts e tipos de choque','Novo'],
    ['instr','instr','','Instrumentos',`${nIn} materiais: jelcos, agulhas, sondas e mais`],
    ['cir','instr','c-green','Instrumental cirúrgico',`${typeof CIR!=='undefined'?CIR.length:0} fichas com desenho, partes e "não confunda"`,'Novo'],
    ['termos','book','','Termos técnicos',`${nGl.toLocaleString('pt-BR')} termos, siglas e prefixos`],
