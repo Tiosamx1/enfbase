@@ -11,5 +11,16 @@ const CALC_Q=[
 ['Um frasco de 1 g foi reconstituído com 10 mL. A prescrição é de 750 mg. Quantos mL aspirar?','7,5 mL','0,75 mL','75 mL','1,33 mL','1 g = 1.000 mg. x = 750 × 10 ÷ 1.000 = 7,5 mL.'],
 ['A prescrição é de 1,5 g e cada frasco tem 500 mg. Quantos frascos são necessários?','3 frascos','1 frasco','2 frascos','5 frascos','1,5 g = 1.500 mg. 1.500 ÷ 500 = 3 frascos.'],
 ['Um frasco tem 15 mg em 5 mL. Qual é a concentração por mL?','3 mg/mL','75 mg/mL','0,33 mg/mL','15 mg/mL','Concentração = 15 ÷ 5 = 3 mg em cada mL.'],
-['A prescrição está em mcg e o frasco em mg. O que fazer antes da regra de três?','Converter para a mesma unidade (1 mg = 1.000 mcg)','Fazer a conta direto, sem converter','Dividir tudo por 100','Usar só o volume do frasco','A regra de três só funciona com as duas quantidades na mesma unidade.']
+['A prescrição está em mcg e o frasco em mg. O que fazer antes da regra de três?','Converter para a mesma unidade (1 mg = 1.000 mcg)','Fazer a conta direto, sem converter','Dividir tudo por 100','Usar só o volume do frasco','A regra de três só funciona com as duas quantidades na mesma unidade.'],
+['Prescrição: penicilina benzatina 1.200.000 UI. Na unidade só há frascos de 600.000 UI. Quantos frascos usar?','2 frascos','1 frasco','3 frascos','4 frascos','1.200.000 ÷ 600.000 = 2 frascos. Reconstitua os dois e aspire o conteúdo inteiro de cada um.'],
+['Prescrição: penicilina benzatina 2.400.000 UI. Há frascos de 1.200.000 UI. Quantos frascos usar?','2 frascos','1 frasco','4 frascos','3 frascos','2.400.000 ÷ 1.200.000 = 2 frascos.'],
+['Prescrição: ceftriaxona 2 g. Há frascos de 1 g. Quantos frascos usar?','2 frascos','1 frasco','4 frascos','20 frascos','2 g ÷ 1 g = 2 frascos.'],
+['Quanto vale 1.000 mg em gramas?','1 g','10 g','0,1 g','100 g','Subir um degrau (mg para g) é dividir por 1.000.'],
+['Quanto vale 0,5 mg em microgramas (mcg)?','500 mcg','50 mcg','5 mcg','5.000 mcg','Descer um degrau (mg para mcg) é multiplicar por 1.000.'],
+['Quanto vale 1 g em microgramas (mcg)?','1.000.000 mcg','1.000 mcg','100.000 mcg','10.000 mcg','1 g = 1.000 mg = 1.000.000 mcg.'],
+['Quanto vale 2,5 kg em gramas?','2.500 g','250 g','25 g','25.000 g','kg para g: multiplica por 1.000.'],
+['Insulina U-100: a prescrição é de 10 UI. Quantos mL aspirar?','0,1 mL','1 mL','10 mL','0,01 mL','100 UI estão em 1 mL; 10 UI = 0,1 mL (marca 10 na seringa de insulina).'],
+['SF 0,9% 500 mL em 8 horas. Quantas gotas por minuto, aproximadamente?','21 gotas/min','63 gotas/min','8 gotas/min','40 gotas/min','500 ÷ (8 × 3) = 20,8 ≈ 21 gotas/min.'],
+['Quantos gramas de glicose há em 500 mL de SG 5%?','25 g','5 g','50 g','2,5 g','5% = 5 g em 100 mL. Em 500 mL: 25 g.'],
+['1 mL equivale a quantas gotas (macrogotas)?','20 gotas','60 gotas','3 gotas','10 gotas','1 mL = 20 gotas = 60 microgotas.']
 ];

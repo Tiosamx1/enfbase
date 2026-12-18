@@ -544,6 +544,39 @@ details.pcr-topic{display:block;padding:0}
 .chq-tab th{background:var(--surface-2);font-size:12.5px;color:var(--muted)}
 .chq-tab td:first-child,.chq-tab th:first-child,.chq-tab td:nth-child(2),.chq-tab th:nth-child(2){text-align:left}
 .chq-tab tr:last-child td{border-bottom:0}
+.gx-vals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
+.gx-vals div{background:var(--surface-2);border-radius:12px;padding:10px;text-align:center}.gx-vals span{display:block;font-size:12.5px;color:var(--muted);font-weight:600}.gx-vals b{font-family:var(--f-mono);font-size:24px}.gx-vals small{display:block;font-size:11.5px;color:var(--muted)}
+.gx-steps{margin-top:8px;font-size:14.5px;line-height:1.55}.gx-steps p{margin:4px 0}
+.gz-res{margin-top:12px;background:var(--accent-soft);border-radius:12px;padding:10px 12px}.gz-res span{display:block;font-size:12.5px;color:var(--muted);font-weight:600}.gz-res b{font-size:18px}.gz-res.ok{background:var(--ok-soft)}
+.gz-tab{min-width:0}.gz-tab td.ga{color:var(--bad);font-weight:700}.gz-tab td.gn{color:var(--ok);font-weight:700}.gz-tab td.gl{color:var(--accent);font-weight:700}
+.ph-scale{width:100%;height:auto;margin:6px 0;color:var(--ink)}
+.gz-ol,.gz-ul{padding-left:20px;margin:6px 0;line-height:1.6}.gz-ol li,.gz-ul li{margin:4px 0}
+.gz-ex{font-family:var(--f-mono);font-size:13.5px;background:var(--surface-2);border-radius:8px;padding:6px 8px}
+.gz-d.ac{border-left:4px solid var(--bad)}.gz-d.al{border-left:4px solid var(--accent)}
+.un-stair{display:flex;flex-direction:column;align-items:center;gap:2px;margin:6px 0 10px}
+.un-step{display:flex;gap:10px;align-items:baseline;justify-content:center;background:var(--accent-soft);border-radius:12px;padding:8px 14px;width:calc(100% - var(--i)*24px);max-width:420px}
+.un-step b{font-family:var(--f-mono);font-size:20px}.un-step span{color:var(--muted);font-size:13.5px}
+.un-arr{display:flex;gap:18px;font-size:12.5px;font-weight:700;color:var(--muted)}.un-arr span:first-child{color:var(--bad)}.un-arr span:last-child{color:var(--ok)}
+.dz-tip-b{background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:14.5px;margin:0 0 12px}
+.un-t{min-width:0}.un-t td{font-family:var(--f-mono);text-align:left!important}
+input.in-ok{border-color:var(--ok)!important;background:var(--ok-soft)!important}input.in-no{border-color:var(--bad)!important;background:var(--bad-soft)!important}
+.px-r{color:var(--ok);font-weight:700;display:block;margin-top:4px}
+.ch-mon{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#0d1b14;border-radius:14px;padding:10px;margin-bottom:12px;transition:background .4s}
+.ch-mon div{text-align:center;color:#e33b3b}.ch-mon div:nth-child(2){color:#4ade80}.ch-mon div:nth-child(3){color:#38bdf8}.ch-mon div:nth-child(4){color:#facc15}
+.ch-mon span{display:block;font-size:11.5px;font-weight:700;opacity:.85}.ch-mon b{font-family:var(--f-mono);font-size:22px}.ch-mon small{display:block;font-size:10.5px;opacity:.7}
+.ch-mon.good{box-shadow:0 0 0 3px var(--ok)}
+.ch-ach{background:var(--surface-2);border-radius:12px;padding:10px 14px;margin-bottom:12px}.ch-ach ul{margin:4px 0 0;padding-left:18px;line-height:1.55}
+.chip.ch-right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);opacity:1}.chip.ch-wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);opacity:1}
+.ch-fb{font-weight:600;margin:10px 0}.ch-fb.ok{color:var(--ok)}.ch-fb.no{color:var(--bad)}
+.ch-opts{display:grid;gap:8px}
+.ch-op{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+.ch-op small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.ch-box{flex:none;width:22px;height:22px;border:2px solid var(--line);border-radius:6px;display:grid;place-items:center;font-weight:800;font-size:14px}
+.ch-op.on{border-color:var(--accent)}.ch-op.on .ch-box{background:var(--accent);border-color:var(--accent);color:#fff}
+.ch-op.ok{border-color:var(--ok);background:var(--ok-soft)}.ch-op.ok .ch-box{background:var(--ok);border-color:var(--ok);color:#fff}
+.ch-op.no{border-color:var(--bad);background:var(--bad-soft)}.ch-op.no .ch-box{background:var(--bad);border-color:var(--bad);color:#fff}
+.ch-op.miss{border-color:var(--ok);border-style:dashed}.ch-op.dim{opacity:.6}
+#un-out strong{font-size:17px;word-break:break-all}
 </style>
 </head>
 <body>
@@ -674,8 +707,14 @@ details.pcr-topic{display:block;padding:0}
 <div class="calc dz"><div class="field full"><label for="d-p">Dose</label><div class="dz-u"><input id="d-p" type="text" inputmode="decimal" value="10" autocomplete="off"><select id="d-u2" aria-label="Unidade"><option selected>mg</option><option>mcg</option><option>g</option><option>UI</option><option>mEq</option></select></div></div></div>
 <div class="out" id="d-out"></div><div class="dz-steps" id="d-steps"></div>
 <p class="formula">mL a aspirar = dose prescrita × mL do frasco ÷ quantidade do frasco</p></div>
+<div id="calc-units"></div>
+<div class="panel"><h2>Exercícios de prescrição</h2><p class="sub">Treine com prescrições do dia a dia. Os números mudam a cada exercício.</p><div id="presc-calc"></div></div>
 <div class="panel"><h2>Droga vasoativa em BIC</h2><p class="sub">Converte dose em mcg/kg/min para mL/h.</p><div class="calc"><div class="field full"><label for="b-s">Solução</label><select id="b-s"></select></div><div class="field"><label for="b-mg">Total da droga (mg)</label><input id="b-mg" type="number" inputmode="decimal"></div><div class="field"><label for="b-vol">Volume final (mL)</label><input id="b-vol" type="number" inputmode="decimal"></div><div class="field"><label for="b-d">Dose (mcg/kg/min)</label><input id="b-d" type="number" inputmode="decimal" value="0.1" step="0.01"></div><div class="field"><label for="b-w">Peso (kg)</label><input id="b-w" type="number" inputmode="decimal" value="70"></div></div><div class="out" id="b-out"></div><p class="formula">mL/h = dose × peso × 60 ÷ concentração (mcg/mL)</p></div>
 <p class="note">Confira sempre com a prescrição e a padronização de soluções do seu hospital.</p>
+</div></section>
+<section id="v-gaso" class="view" hidden><div class="wrap">
+<header class="top"><h1 class="h1p">Gasometria</h1><p class="subp">Equilíbrio ácido-base: interpretação, tipos e exercícios</p></header>
+<div id="gaso-body"></div>
 </div></section>
 <section id="v-perfil" class="view" hidden><div class="wrap">
 <header class="top"><h1 class="h1p">Perfil</h1></header>
@@ -743,6 +782,9 @@ details.pcr-topic{display:block;padding:0}
 <script src="/cir_esp.js"></script>
 <script src="/cirint.js"></script>
 <script src="/calcq.js"></script>
+<script src="/gaso.js"></script>
+<script src="/presc.js"></script>
+<script src="/choqint.js"></script>
 <script src="/app.js"></script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}</script>
 </body>
