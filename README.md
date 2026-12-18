@@ -20,9 +20,8 @@ Site publicado: https://enfbase.com.br (o endereço antigo https://enfbase.verce
 | `app.js` | Lógica: guia, ficha, favoritos, quiz, desempenho, perfil e cálculos |
 | `data.js` a `data4.js`, `data6.js` | Fichas dos medicamentos e perguntas do quiz |
 | `data5.js` | Apresentações por via (IV, IM, VO, tópica etc.) |
-| `data7.js` | Compatibilidade em Y (fonte: planilha de Priscila Pinheiro, com colaboração de Juan Pablo, alunos FEAV) |
 | `data8.js` | Antídotos e antagonistas |
-| `data9.js` | Planilha completa de compatibilidade em Y (59 × 59), exibida em Guia → Compatibilidade em Y |
+| `compat.js` | Compatibilidade em Y: conteúdo educativo próprio e perguntas do quiz |
 | `data10.js` | Mais 30 medicamentos (letras Q, U e Z, entre outras), com vias, antídotos e perguntas |
 | `data11.js` | Mais 30 medicamentos (soros, cardiologia, psiquiatria, antibióticos, obstetrícia e outros) |
 | `data12.js` | Mais 30 medicamentos (Dorflex, Neosaldina, nimesulida, dabigatrana, tenecteplase, metilergometrina, carvão ativado, azul de metileno e outros) |
