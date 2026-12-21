@@ -8,7 +8,7 @@ ae:['Nefrotoxicidade por cristalúria','Flebite e dor no local da infusão','Ná
 cu:['Manter o paciente bem hidratado.','Monitorar creatinina e diurese.','Solução é alcalina: atenção a extravasamento.'],
 q:[['dil','Qual o tempo mínimo de infusão do aciclovir IV?','60 minutos','Bolus em 1 minuto','5 minutos','10 minutos','Infusão rápida aumenta o risco de cristalúria e lesão renal. Infundir em no mínimo 1 hora.'],
 ['ae','Qual efeito adverso do aciclovir IV é prevenido com boa hidratação?','Nefrotoxicidade por cristalúria','Hipoglicemia','Bradicardia','Hipercalcemia','O aciclovir pode cristalizar nos túbulos renais. Hidratar bem e monitorar a função renal.']]},
-{n:'Ácido tranexâmico',a:'Transamin',c:'Antifibrinolítico',g:'coag',u:'Controle de sangramentos por hiperfibrinólise',
+{n:'Ácido tranexâmico',a:'Transamin',k:'tranexamico acido tranexamico transamim tromboxanico',c:'Antifibrinolítico',g:'coag',u:'Controle de sangramentos por hiperfibrinólise',
 ind:['Trauma com sangramento ativo','Hemorragia pós-parto','Sangramentos cirúrgicos, menorragia e epistaxe'],
 apr:'Ampola de 250 mg/5 mL (50 mg/mL).',rec:'',
 dil:['Diluir 1 g (4 ampolas) em 100 mL de SF 0,9% ou SG 5%.','Infundir em 10 minutos. Não exceder 100 mg/min.','Pode ser feito IV direto lento, no mínimo em 10 min.'],via:'IV',

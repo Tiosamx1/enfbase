@@ -370,9 +370,19 @@ function renderGroups(){
 $('#groups').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;group=b.dataset.g;renderGroups();renderList()});
 const rowHtml=(d,i)=>`<button class="row" data-id="${d.id}" style="--i:${Math.min(i||0,14)}"><div class="row-main"><div class="row-name">${esc(d.n)}${d.hv?hvTag:''}${isFav(d)?'<span class="star-on" aria-label="favorito">★</span>':''}</div><div class="row-use">${esc(d.u)}</div></div>${chev}</button>`;
 const letterOf=d=>norm(d.n)[0].toUpperCase();
+/* busca: palavras em qualquer ordem, abreviações e pequenos erros de digitação no nome */
+function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
+const SW=new Set(['de','da','do','e','com','a','o']);
+function drugMatch(d,q){
+  const all=d._s||(d._s=norm([d.n,d.a,d.c,d.u,d.via,d.k||''].join(' ')));
+  if(all.includes(q))return true;
+  const nw=d._w||(d._w=norm([d.n,d.a,d.k||''].join(' ')).split(/[^a-z0-9]+/).filter(Boolean));
+  const toks=q.split(/[^a-z0-9]+/).filter(t=>t&&!SW.has(t));if(!toks.length)return false;
+  return toks.every(t=>all.includes(t)||(t.length>=5&&nw.some(w=>w.length>=4&&lev(t,w)<=(t.length>=8?2:1))));
+}
 function renderList(){
   const q=norm($('#q').value.trim());
-  const items=D.filter(d=>(!group||d.g===group)&&(!q||norm([d.n,d.a,d.c,d.u,d.via,d.k||''].join(' ')).includes(q)));
+  const items=D.filter(d=>(!group||d.g===group)&&(!q||drugMatch(d,q)));
   const by={};items.forEach(d=>(by[letterOf(d)]=by[letterOf(d)]||[]).push(d));
   $('#count').textContent=items.length===D.length?`${D.length} medicamentos`:`${items.length} de ${D.length} medicamentos`;
   $('#list').innerHTML=items.length?Object.keys(by).map(L=>`<div class="group" id="L-${L}"><h2 class="letter-h">${L}</h2><div class="list">${by[L].map(rowHtml).join('')}</div></div>`).join('')
