@@ -577,6 +577,7 @@ input.in-ok{border-color:var(--ok)!important;background:var(--ok-soft)!important
 .ch-op.no{border-color:var(--bad);background:var(--bad-soft)}.ch-op.no .ch-box{background:var(--bad);border-color:var(--bad);color:#fff}
 .ch-op.miss{border-color:var(--ok);border-style:dashed}.ch-op.dim{opacity:.6}
 #un-out strong{font-size:17px;word-break:break-all}
+.guest-box{margin:0 0 14px;text-align:center}.guest-box .or{display:block;color:var(--muted);font-size:13px;margin-top:12px;font-weight:600}
 </style>
 </head>
 <body>
@@ -601,6 +602,7 @@ input.in-ok{border-color:var(--ok)!important;background:var(--ok-soft)!important
     <p>Conhecimento que fortalece a Enfermagem.</p>
     <p class="credit">Criado por <b>Thiago Moreira Chaves</b></p>
   </div>
+  <div class="guest-box"><button type="button" class="btn ghost full" id="guest-go">Continuar sem login</button><p class="hint" style="text-align:center;margin-top:6px">Use tudo sem criar conta. Favoritos e desempenho ficam só neste aparelho.</p><span class="or">ou entre para salvar na nuvem</span></div>
   <div class="panel">
     <div id="g-wrap" hidden><div id="g-btn" class="g-btn"></div><p class="hint" style="text-align:center;margin-top:8px">Ao continuar com o Google, você concorda com os <button type="button" class="link" data-doc="termos">Termos de uso</button> e a <button type="button" class="link" data-doc="privacidade">Política de privacidade</button>.</p><div class="or"><span>ou use nome de usuário</span></div></div>
     <div class="seg" role="tablist"><button id="t-login" role="tab" aria-selected="true">Entrar</button><button id="t-signup" role="tab" aria-selected="false">Criar conta</button></div>
@@ -624,6 +626,7 @@ input.in-ok{border-color:var(--ok)!important;background:var(--ok-soft)!important
       <button class="btn full" type="submit">Criar conta</button>
     </form>
   </div>
+
   <p class="note">Sua conta, seus favoritos e seu desempenho ficam salvos na nuvem, com nome de usuário ou com o Google, e voltam em qualquer aparelho em que você entrar.</p>
   <p class="note" style="margin-top:8px">Material de estudo. Não substitui bula, protocolo institucional ou prescrição.</p>
   <p class="note doc-links"><button type="button" class="link" data-doc="sobre">Sobre o EnfBase</button> · <button type="button" class="link" data-doc="privacidade">Privacidade</button> · <button type="button" class="link" data-doc="termos">Termos de uso</button></p>
@@ -719,7 +722,8 @@ input.in-ok{border-color:var(--ok)!important;background:var(--ok-soft)!important
 <section id="v-perfil" class="view" hidden><div class="wrap">
 <header class="top"><h1 class="h1p">Perfil</h1></header>
 <div class="panel"><div class="who"><div class="avatar" id="p-av"></div><div><h2 id="p-name-t"></h2><p id="p-meta"></p></div></div></div>
-<div class="panel"><h2>Seus dados</h2><p class="sub">Altere seu nome ou o que você faz.</p>
+<div class="panel" id="p-guest" hidden><h2>Usando sem login</h2><p class="sub">Crie uma conta grátis para salvar favoritos e desempenho na nuvem e usar em qualquer aparelho.</p></div>
+<div class="panel" id="p-data"><h2>Seus dados</h2><p class="sub">Altere seu nome ou o que você faz.</p>
 <form id="f-prof" class="form" novalidate>
 <div class="field"><label for="p-name">Seu nome</label><input id="p-name" autocomplete="name"></div>
 <div class="field"><label for="p-role">O que você faz</label><select id="p-role"></select></div>
@@ -735,7 +739,7 @@ input.in-ok{border-color:var(--ok)!important;background:var(--ok-soft)!important
 <p style="margin:10px 0 0"><b>Autoria:</b> Thiago Moreira Chaves, Estudante de Enfermagem</p></div>
 <div class="panel"><h2>Sobre o EnfBase</h2><p class="sub">Aviso, privacidade e termos.</p><div class="actions" style="margin-top:0;flex-direction:column"><button class="btn ghost full" data-doc="sobre">Sobre o EnfBase e aviso importante</button><button class="btn ghost full" data-doc="privacidade">Política de privacidade</button><button class="btn ghost full" data-doc="termos">Termos de uso</button></div></div>
 <div class="panel"><h2>Sessão</h2><p class="sub" id="p-sess"></p><p class="sub" id="p-sync"></p><button class="btn ghost full" id="logout">Sair da conta</button></div>
-<div class="panel"><h2>Excluir minha conta</h2><p class="sub">Apaga sua conta, seus favoritos e seu desempenho deste aparelho. Não pode ser desfeito.</p><div id="del-box"><button class="btn danger full" id="del-ask">Excluir minha conta</button></div></div>
+<div class="panel" id="p-del"><h2>Excluir minha conta</h2><p class="sub">Apaga sua conta, seus favoritos e seu desempenho deste aparelho. Não pode ser desfeito.</p><div id="del-box"><button class="btn danger full" id="del-ask">Excluir minha conta</button></div></div>
 <p class="note">Contas Google: dados salvos na nuvem. Contas com nome de usuário: dados salvos só neste aparelho.</p>
 </div></section>
 </main>

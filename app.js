@@ -22,8 +22,10 @@ const blank=()=>({fav:[],stats:{},hist:[],drug:{}});
 const dataKey=u=>'guiadil.dados.'+u;
 const save=()=>{if(!USER)return;S.updated=Date.now();LS.set(dataKey(USER),S);schedulePush()};
 const accounts=()=>LS.get(AK,{});
-const acct=()=>accounts()[USER];
-const roleText=a=>!a.role?'Complete seu perfil':a.role==='Outro'?(a.other||'Outro'):a.role;
+const GUEST='__visitante';
+const isGuest=()=>USER===GUEST;
+const acct=()=>isGuest()?{name:'Visitante',role:'',guest:true}:accounts()[USER];
+const roleText=a=>a.guest?'sem login':!a.role?'Complete seu perfil':a.role==='Outro'?(a.other||'Outro'):a.role;
 const isFav=d=>S.fav.includes(d.n);
 
 async function hashPw(pw,salt){
@@ -49,7 +51,8 @@ document.querySelectorAll('input[type=password]').forEach(i=>{
   b.onclick=()=>{const show=i.type==='password';i.type=show?'text':'password';b.innerHTML=show?EYE_OFF:EYE;b.setAttribute('aria-label',show?'Esconder senha':'Mostrar senha')};
   w.appendChild(b);
 });
-$('#t-login').onclick=()=>authTab('login');$('#t-signup').onclick=()=>authTab('signup');
+$('#t-login').onclick=()=>authTab('login');
+$('#guest-go').onclick=()=>startSession(GUEST,true);$('#t-signup').onclick=()=>authTab('signup');
 const REDUCED=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function countUp(el,to,suffix=''){
   if(!el)return;if(to==null){el.textContent='—';return}
@@ -77,7 +80,7 @@ function showAuth(){
 function startSession(u,remember){
   USER=u;
   if(remember){LS.set(SK,u);SS.del(SK)}else{LS.del(SK);SS.set(SK,u)}
-  LS.set(LK,u);
+  if(u!==GUEST)LS.set(LK,u);
   S=Object.assign(blank(),LS.get(dataKey(u),{}));
   ['#v-welcome','#v-exit','#v-doc','#v-auth','#auth-bg'].forEach(s=>$(s).hidden=true);$('#app').hidden=false;
   ['#l-pass','#s-pass','#s-pass2'].forEach(i=>{$(i).value='';$(i).type='password'});document.querySelectorAll('.pw-eye').forEach(b=>{b.innerHTML=EYE;b.setAttribute('aria-label','Mostrar senha')});
@@ -157,7 +160,9 @@ function renderHello(){
 
 /* ---------- perfil ---------- */
 function renderProfile(){
-  const a=acct();
+  const a=acct(),g=!!a.guest;
+  ['#p-data','#p-del'].forEach(x=>{const e=$(x);if(e)e.hidden=g});const gp=$('#p-guest');if(gp)gp.hidden=!g;$('#logout').textContent=g?'Entrar ou criar conta':'Sair da conta';
+  if(g){$('#p-av').textContent='V';$('#p-name-t').textContent='Visitante';$('#p-meta').textContent='Usando sem login';$('#p-sess').textContent='Você está usando o EnfBase sem login. Seus favoritos e seu desempenho ficam salvos só neste aparelho e neste navegador.';$('#p-sync').textContent='';return}
   const ini=a.name.split(' ').filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
   $('#p-av').innerHTML=a.pic?`<img src="${esc(a.pic)}" alt="" referrerpolicy="no-referrer">`:esc(ini);
   $('#p-name-t').textContent=a.name;
@@ -713,7 +718,7 @@ async function ensureGSession(){
   try{const r=await fetch('/api/conta?acao=google',{method:'POST',headers:{'Authorization':'Bearer '+GTOKEN}});if(r.ok){const j=await r.json();if(j.token)setUTok(USER,j.token,true)}}catch(e){}
 }
 function setSync(st){if(!USER)return;LS.set(SYNC+USER,{st,em:Date.now()});renderSync()}
-function renderSync(){const el=$('#p-sync');if(!el||!USER)return;
+function renderSync(){const el=$('#p-sync');if(!el||!USER||isGuest())return;
   if(!isCloud()){el.textContent='Esta conta ainda está salva só neste aparelho. Saia e entre de novo com internet para guardá-la na nuvem e usar em qualquer aparelho.';return}
   if(!isGoogle()&&!tokenValid()){el.textContent='Sua sessão na nuvem expirou. Saia e entre de novo com seu usuário e senha para continuar salvando seus dados.';return}
   const x=LS.get(SYNC+USER,null);
@@ -846,7 +851,7 @@ resetDel();
 /* ---------- início ---------- */
 function proceed(){
   const u=LS.get(SK,null)||SS.get(SK);
-  if(u&&accounts()[u]){startSession(u,LS.get(SK,null)===u);if(isCloud()&&tokenValid())pullAndMerge()}else showAuth();
+  if(u&&(u===GUEST||accounts()[u])){startSession(u,LS.get(SK,null)===u);if(isCloud()&&tokenValid())pullAndMerge()}else showAuth();
 }
 (function boot(){
   $('#welcome-body').innerHTML=WELCOME_HTML;
