@@ -225,7 +225,7 @@ window.addEventListener('popstate',e=>{
 function show(v){
   scrollMem[view]=window.scrollY;
   document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
-  let tabV=v==='detalhe'?from:v;if(tabV==='fav')tabV=favFrom==='home'?'':'guia';if(tabV==='tabela')tabV=yFrom==='home'?'':'guia';if(['termos','instr','calc','cir','gaso','escalas','feridas','risco'].includes(tabV))tabV='';
+  let tabV=v==='detalhe'?from:v;if(tabV==='fav')tabV=favFrom==='home'?'':'guia';if(tabV==='tabela')tabV=yFrom==='home'?'':'guia';if(['termos','instr','calc','cir','gaso','escalas','feridas','risco','sugestoes'].includes(tabV))tabV='';
   document.body.classList.toggle('no-tabs',v==='home');
   document.querySelectorAll('.tab').forEach(t=>t.dataset.v===tabV?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current'));
   view=v;
@@ -246,6 +246,7 @@ function go(v){
   if(v==='cir'&&typeof renderCir==='function')renderCir();
   if(v==='pcr')renderPcr();
   if(v==='gaso'&&typeof renderGaso==='function')renderGaso();
+  if(v==='sugestoes'&&typeof renderSug==='function')renderSug();
   if(v==='risco'&&typeof renderRisco==='function')renderRisco();
   if(v==='escalas'&&typeof renderEsc==='function')renderEsc();
   if(v==='feridas'&&typeof renderFer==='function')renderFer();
@@ -267,6 +268,7 @@ const HI={
  book:'<path d="M4 19V5a2 2 0 0 1 2-2h12v14H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h12"/><path d="M9 7h5M9 10.5h3"/>',
  calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',
  ytab:'<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',
+ ideia:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',
  risco:'<path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".7" fill="currentColor"/>',
  gaso:'<path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/>',
  star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'
@@ -295,7 +297,8 @@ function renderHome(){
    ['termos','book','','Termos técnicos',`${nGl.toLocaleString('pt-BR')} termos, siglas e prefixos`],
    ['calc','calc','c-amber','Cálculos','Cálculo de dose, gotejamento e drogas em BIC'],
    ['tabela','ytab','','Compatibilidade em Y','O que é, como reconhecer e cuidados na infusão'],
-   ['fav','star','c-amber','Favoritos',S.fav.length?`${S.fav.length} medicamento${S.fav.length>1?'s':''} salvo${S.fav.length>1?'s':''}`:'Marque fichas com a estrela para revisar']
+   ['fav','star','c-amber','Favoritos',S.fav.length?`${S.fav.length} medicamento${S.fav.length>1?'s':''} salvo${S.fav.length>1?'s':''}`:'Marque fichas com a estrela para revisar'],
+   ['sugestoes','ideia','c-green','Sugestões','Peça conteúdos e diga o que podemos melhorar',novo('2026-12-22')]
   ];
   $('#home-grid').innerHTML=C.map(([v,ic,cl,t,sub,badge],i)=>`<button type="button" class="home-card ${cl}" data-go="${v}" style="--i:${i}">${badge?`<span class="badge">${badge}</span>`:''}<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${HI[ic]}</svg></span><b>${t}</b><small>${sub}</small></button>`).join('');
 }
@@ -859,14 +862,15 @@ const WELCOME_HTML=`<h1>Bem-vindo ao EnfBase!</h1>
 <p class="tagline">EnfBase — Uma base de conhecimento para quem cuida de pessoas.</p>`;
 const DOCS={
 sobre:['Sobre o EnfBase',()=>WELCOME_HTML+`<p class="upd">Aviso aceito neste aparelho em: ${(()=>{const x=LS.get(AVK,null);return x?new Date(x.em).toLocaleDateString('pt-BR'):'ainda não aceito'})()}.</p>`],
-privacidade:['Política de privacidade',()=>`<h1>Política de privacidade</h1><p class="upd">Atualizada em 2 de dezembro de 2026.</p>
+privacidade:['Política de privacidade',()=>`<h1>Política de privacidade</h1><p class="upd">Atualizada em 22 de dezembro de 2026.</p>
 <p>Esta política explica quais dados o EnfBase usa, para quê e como você controla esses dados, conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018).</p>
 <h2>1. Responsável</h2><p>O EnfBase é uma plataforma educacional criada por Thiago Moreira Chaves, Estudante de Enfermagem.</p>
 <h2>2. Dados usados e finalidade</h2><ul>
 <li><b>Cadastro com nome de usuário:</b> nome de usuário, seu nome, o que você faz e senha. Servem para identificar sua conta, personalizar a saudação e separar seus dados de estudo.</li>
 <li><b>Entrar com Google:</b> nome, e-mail e foto do perfil enviados pelo Google. Servem para identificar sua conta sem criar senha. O EnfBase não tem acesso à sua senha do Google.</li>
 <li><b>Dados de estudo:</b> favoritos, respostas e desempenho no quiz e histórico de quizzes. Servem para mostrar seu progresso.</li>
-<li><b>Aceite do aviso:</b> data em que você concordou com o aviso de uso educacional. Serve para registrar que o aviso foi apresentado.</li></ul>
+<li><b>Aceite do aviso:</b> data em que você concordou com o aviso de uso educacional. Serve para registrar que o aviso foi apresentado.</li>
+<li><b>Sugestões e avisos de erro:</b> o texto que você escreve, o assunto e a data. Servem para melhorar a plataforma. São enviados sem seu nome ou usuário e ficam no armazenamento privado da Vercel. Como não têm identificação, não são apagados junto com a conta.</li></ul>
 <h2>3. Onde os dados ficam</h2><p>Seus dados ficam no seu aparelho e também numa cópia na nuvem, para que você não os perca ao trocar de celular, limpar o navegador ou reinstalar o app, e possa entrar em qualquer aparelho. A cópia fica num armazenamento privado da Vercel (Vercel Blob), identificada por um código criptográfico da sua conta, e só é acessada depois que o login é confirmado (pela senha, conferida no servidor, ou pelo Google). Ficam na nuvem: nome de usuário, seu nome, o que você faz, favoritos, desempenho e histórico do quiz e, nas contas com senha, o código protegido da senha. Nas contas Google, seu e-mail e sua foto não são guardados na nuvem.</p><p>O EnfBase não vende nem compartilha seus dados.</p>
 <h2>4. Serviços de terceiros</h2><ul>
 <li><b>Vercel</b> (hospedagem do site e armazenamento na nuvem das contas): registra dados técnicos de acesso, como endereço IP, para funcionamento e segurança.</li><li><b>Vercel Web Analytics</b> (estatísticas de acesso): conta visitas e páginas vistas de forma anônima, sem cookies e sem identificar quem você é. Serve só para o responsável acompanhar o uso da plataforma; nada disso é exibido no site.</li>

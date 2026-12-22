@@ -629,6 +629,7 @@ input.in-ok{border-color:var(--ok)!important;background:var(--ok-soft)!important
 .rc-st{border-left:8px solid var(--rc);background:var(--surface-2);border-radius:10px;padding:10px 14px;margin-top:8px}.rc-st p{margin:3px 0 0;font-size:15px}
 .rc-sv{font-family:var(--f-mono);font-size:14px;margin:8px 0 0}
 .rc-op{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:9px}.rc-op button{border:0;border-radius:12px;min-height:52px;font:inherit;font-weight:700;font-size:16px;cursor:pointer}.rc-op button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}.rc-op .dim{opacity:.3}.rc-op .miss{opacity:.65}.rc-op .hit{outline:3px solid var(--ink);outline-offset:2px}
+.sug-x{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink);resize:vertical;box-sizing:border-box}.sug-x:focus-visible{outline:2px solid var(--accent);outline-offset:1px}#sug-ok:disabled{opacity:.6}.sug-ok h2:focus{outline:none}
 </style>
 </head>
 <body>
@@ -768,6 +769,10 @@ input.in-ok{border-color:var(--ok)!important;background:var(--ok-soft)!important
 <div class="panel"><h2>Droga vasoativa em BIC</h2><p class="sub">Converte dose em mcg/kg/min para mL/h.</p><div class="calc"><div class="field full"><label for="b-s">Solução</label><select id="b-s"></select></div><div class="field"><label for="b-mg">Total da droga (mg)</label><input id="b-mg" type="number" inputmode="decimal"></div><div class="field"><label for="b-vol">Volume final (mL)</label><input id="b-vol" type="number" inputmode="decimal"></div><div class="field"><label for="b-d">Dose (mcg/kg/min)</label><input id="b-d" type="number" inputmode="decimal" value="0.1" step="0.01"></div><div class="field"><label for="b-w">Peso (kg)</label><input id="b-w" type="number" inputmode="decimal" value="70"></div></div><div class="out" id="b-out"></div><p class="formula">mL/h = dose × peso × 60 ÷ concentração (mcg/mL)</p></div>
 <p class="note">Confira sempre com a prescrição e a padronização de soluções do seu hospital.</p>
 </div></section>
+<section id="v-sugestoes" class="view" hidden><div class="wrap">
+<header class="top"><h1 class="h1p">Sugestões</h1><p class="subp">Ajude a decidir o que entra no EnfBase</p></header>
+<div id="sug-body"></div>
+</div></section>
 <section id="v-risco" class="view" hidden><div class="wrap">
 <header class="top"><h1 class="h1p">Classificação de risco</h1><p class="subp">Manchester, START, obstetrícia e outras: o que significa cada cor</p></header>
 <div id="ris-body"></div>
@@ -858,6 +863,7 @@ input.in-ok{border-color:var(--ok)!important;background:var(--ok-soft)!important
 <script src="/escalas2.js"></script>
 <script src="/feridas.js"></script>
 <script src="/risco.js"></script>
+<script src="/sugest.js"></script>
 <script src="/busca.js"></script>
 <script src="/app.js"></script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}</script>

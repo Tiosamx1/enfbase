@@ -1,5 +1,5 @@
-// Recebe avisos de erro no conteúdo ("Reportar erro") e guarda no armazenamento privado do EnfBase (Vercel Blob),
-// na pasta "erros/". Guarda só o nome da ficha, a seção, o texto escrito e a data. Não guarda usuário nem IP.
+// Recebe avisos de erro no conteúdo e sugestões (tipo "sugestao") e guarda no armazenamento privado do EnfBase (Vercel Blob),
+// nas pastas "erros/" e "sugestoes/". Guarda só o nome da ficha, a seção, o texto escrito e a data. Não guarda usuário nem IP.
 const crypto = require('crypto');
 const { put } = require('@vercel/blob');
 const MAX = 4 * 1024;
@@ -20,9 +20,10 @@ module.exports = async (req, res) => {
     const b = await readBody(req);
     if (b.site) return res.status(200).json({ ok: true }); // campo-isca contra robôs
     const item = txt(b.item, 120), area = txt(b.area, 40), texto = txt(b.texto, 1500);
-    if (!item || texto.length < 5) return res.status(400).json({ erro: 'Escreva o que está errado.' });
+    if (!item || texto.length < 5) return res.status(400).json({ erro: 'Escreva um pouco mais.' });
     const quando = new Date().toISOString();
-    const key = `erros/${quando.slice(0, 10)}/${Date.now()}-${crypto.randomBytes(4).toString('hex')}.json`;
+    const pasta = b.tipo === 'sugestao' ? 'sugestoes' : 'erros';
+    const key = `${pasta}/${quando.slice(0, 10)}/${Date.now()}-${crypto.randomBytes(4).toString('hex')}.json`;
     await put(key, JSON.stringify({ item, area, texto, quando }), { access: 'private', contentType: 'application/json', addRandomSuffix: false });
     return res.status(200).json({ ok: true });
   } catch (e) {

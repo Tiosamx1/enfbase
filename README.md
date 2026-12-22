@@ -29,6 +29,7 @@ Site publicado: https://enfbase.com.br (o endereço antigo https://enfbase.verce
 | `escalas.js`, `escalas2.js` | 27 escalas clínicas com calculadora e perguntas do quiz |
 | `feridas.js` | Feridas e curativos: conteúdo, desenhos e perguntas do quiz |
 | `risco.js` | Classificação de risco: conteúdo, exercícios e perguntas do quiz |
+| `sugest.js` | Aba Sugestões: envia ideias pela função `api/erro.js` (pasta `sugestoes/` no Blob) |
 | `busca.js` | Busca geral da tela inicial (todo o conteúdo, tolerante a erro de digitação) |
 | `glos1.js` a `glos7.js` | Aba Termos: glossário com cerca de 2.370 itens (1.650 termos técnicos), siglas, prefixos, sufixos e radicais, com pesquisa (definições escritas para o EnfBase) |
 | `instr.js` | Aba Instrumentos: cerca de 30 materiais com fotos reais do Wikimedia Commons (licenças livres, com crédito) e desenhos próprios em SVG, tabelas de cores e tamanhos (jelco, agulhas, escalpe, sondas), como usar e cuidados |
