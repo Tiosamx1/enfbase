@@ -269,6 +269,9 @@ const HI={
  gaso:'<path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/>',
  star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'
 };
+/* selo "Novo": informe a data em que o conteúdo entrou (ano-mês-dia); some sozinho depois de 15 dias */
+const NOVO_DIAS=15;
+const novo=d=>{const [y,m,a]=d.split('-').map(Number);return Date.now()<new Date(y,m-1,a+NOVO_DIAS).getTime()?'Novo':''};
 function renderHome(){
   if(!USER)return;
   const a=acct();
@@ -279,12 +282,12 @@ function renderHome(){
   const C=[
    ['guia','pill','',`Guia de medicamentos`,`${D.length} fichas: diluição, doses, vias e antídotos`],
    ['quiz','quiz','c-green','Quiz',`${bank().length} perguntas com desempenho por matéria`],
-   ['pcr','pcr','c-red','PCR e Arritmias','Ritmos, arritmias, 5 Hs e 5 Ts e tipos de choque','Novo'],
-   ['escalas','calc','c-green','Escalas clínicas',`${typeof ESC!=='undefined'?ESC.length:0} escalas com calculadora: Glasgow, Apgar, Braden, SOFA e mais`,'Novo'],
-   ['feridas','pill','c-amber','Feridas e curativos','Cicatrização, tecidos, coberturas e lesão por pressão','Novo'],
-   ['gaso','gaso','c-red','Gasometria','pH, CO2 e HCO3: macete ROMI, tipos e exercícios','Novo'],
+   ['pcr','pcr','c-red','PCR e Arritmias','Ritmos, arritmias, 5 Hs e 5 Ts e tipos de choque',novo('2026-12-07')],
+   ['escalas','calc','c-green','Escalas clínicas',`${typeof ESC!=='undefined'?ESC.length:0} escalas com calculadora: Glasgow, Apgar, Braden, SOFA e mais`,novo('2026-12-22')],
+   ['feridas','pill','c-amber','Feridas e curativos','Cicatrização, tecidos, coberturas e lesão por pressão',novo('2026-12-22')],
+   ['gaso','gaso','c-red','Gasometria','pH, CO2 e HCO3: macete ROMI, tipos e exercícios',novo('2026-12-18')],
    ['instr','instr','','Instrumentos',`${nIn} materiais: jelcos, agulhas, sondas e mais`],
-   ['cir','instr','c-green','Instrumental cirúrgico',`${typeof CIR!=='undefined'?CIR.length:0} fichas com desenho, partes e "não confunda"`,'Novo'],
+   ['cir','instr','c-green','Instrumental cirúrgico',`${typeof CIR!=='undefined'?CIR.length:0} fichas com desenho, partes e "não confunda"`,novo('2026-12-09')],
    ['termos','book','','Termos técnicos',`${nGl.toLocaleString('pt-BR')} termos, siglas e prefixos`],
    ['calc','calc','c-amber','Cálculos','Cálculo de dose, gotejamento e drogas em BIC'],
    ['tabela','ytab','','Compatibilidade em Y','O que é, como reconhecer e cuidados na infusão'],
