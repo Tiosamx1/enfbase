@@ -578,6 +578,22 @@ input.in-ok{border-color:var(--ok)!important;background:var(--ok-soft)!important
 .ch-op.miss{border-color:var(--ok);border-style:dashed}.ch-op.dim{opacity:.6}
 #un-out strong{font-size:17px;word-break:break-all}
 .guest-box{margin:0 0 14px;text-align:center}.guest-box .or{display:block;color:var(--muted);font-size:13px;margin-top:12px;font-weight:600}
+.es-idx{margin-bottom:12px}.es-card{scroll-margin-top:16px}
+.es-it{margin-top:10px}.es-ops{display:grid;gap:6px}
+.es-op{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--surface);color:var(--ink);font:inherit;font-size:14.5px;cursor:pointer}
+.es-op b{font-family:var(--f-mono);color:var(--muted);flex:none}
+.es-op[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}.es-op[aria-pressed="true"] b{color:var(--accent)}
+.es-out{margin-top:12px}.es-res{border-radius:12px;padding:10px 12px;background:var(--surface-2)}.es-res span{display:block;font-size:12.5px;color:var(--muted);font-weight:700}.es-res b{font-size:19px}.es-res p{margin:4px 0 0;font-size:14.5px}
+.es-res.ok{background:var(--ok-soft)}.es-res.ok b{color:var(--ok)}.es-res.mid{background:var(--alert-soft)}.es-res.mid b{color:var(--alert)}.es-res.bad{background:var(--bad-soft)}.es-res.bad b{color:var(--bad)}
+.es-info{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.es-info summary{cursor:pointer;font-weight:700;color:var(--accent)}.es-info p{font-size:14.5px;line-height:1.55}
+.fe-svg{width:100%;max-width:420px;height:auto;display:block;margin:6px auto;border-radius:10px}
+.fe-tis{display:grid;gap:8px;margin:6px 0 10px}.fe-t{display:flex;gap:10px;align-items:flex-start}.fe-t>span{flex:none;width:34px;height:34px;border-radius:10px;border:1px solid var(--line)}.fe-t p{margin:2px 0 0;font-size:14px}
+.fe-lpp{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:10px 0}.fe-lpp figure{margin:0;background:var(--surface-2);border-radius:12px;padding:8px}.fe-lpp figcaption{font-size:14px;line-height:1.45}.fe-lpp figcaption strong{display:block;font-size:15px;margin:4px 0 2px}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.sim-tm{font-weight:700;color:var(--accent)}.sim-tm.low{color:var(--bad)}
+.sim-res{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:12px;text-align:left}.sim-res div{background:var(--surface-2);border-radius:10px;padding:8px 10px;display:flex;justify-content:space-between;gap:8px;font-size:13.5px}.sim-res b{font-family:var(--f-mono)}
+.rep-m{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:100;padding:16px}.rep-m[hidden]{display:none}
+.rep-box{background:var(--surface);border-radius:16px;padding:18px;max-width:480px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.25)}.rep-box h2{margin:0 0 4px}.rep-box textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px;font:inherit;background:var(--surface-2);color:var(--ink);resize:vertical;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -715,6 +731,14 @@ input.in-ok{border-color:var(--ok)!important;background:var(--ok-soft)!important
 <div class="panel"><h2>Droga vasoativa em BIC</h2><p class="sub">Converte dose em mcg/kg/min para mL/h.</p><div class="calc"><div class="field full"><label for="b-s">Solução</label><select id="b-s"></select></div><div class="field"><label for="b-mg">Total da droga (mg)</label><input id="b-mg" type="number" inputmode="decimal"></div><div class="field"><label for="b-vol">Volume final (mL)</label><input id="b-vol" type="number" inputmode="decimal"></div><div class="field"><label for="b-d">Dose (mcg/kg/min)</label><input id="b-d" type="number" inputmode="decimal" value="0.1" step="0.01"></div><div class="field"><label for="b-w">Peso (kg)</label><input id="b-w" type="number" inputmode="decimal" value="70"></div></div><div class="out" id="b-out"></div><p class="formula">mL/h = dose × peso × 60 ÷ concentração (mcg/mL)</p></div>
 <p class="note">Confira sempre com a prescrição e a padronização de soluções do seu hospital.</p>
 </div></section>
+<section id="v-escalas" class="view" hidden><div class="wrap">
+<header class="top"><h1 class="h1p">Escalas clínicas</h1><p class="subp">Toque nas opções e veja a pontuação e a interpretação</p></header>
+<div id="esc-body"></div>
+</div></section>
+<section id="v-feridas" class="view" hidden><div class="wrap">
+<header class="top"><h1 class="h1p">Feridas e curativos</h1><p class="subp">Pele, cicatrização, avaliação, coberturas e lesão por pressão</p></header>
+<div id="fer-body"></div>
+</div></section>
 <section id="v-gaso" class="view" hidden><div class="wrap">
 <header class="top"><h1 class="h1p">Gasometria</h1><p class="subp">Equilíbrio ácido-base: interpretação, tipos e exercícios</p></header>
 <div id="gaso-body"></div>
@@ -789,6 +813,8 @@ input.in-ok{border-color:var(--ok)!important;background:var(--ok-soft)!important
 <script src="/gaso.js"></script>
 <script src="/presc.js"></script>
 <script src="/choqint.js"></script>
+<script src="/escalas.js"></script>
+<script src="/feridas.js"></script>
 <script src="/app.js"></script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}</script>
 </body>

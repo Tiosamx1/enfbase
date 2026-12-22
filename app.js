@@ -1,6 +1,6 @@
 const G={atb:'Antimicrobianos',cv:'Cardiovascular',dor:'Dor e sedação',anest:'Anestesia e intubação',gi:'Digestivo',resp:'Respiratório',ele:'Eletrólitos e soluções',coag:'Coagulação',neuro:'Neuro e psiquiatria',hor:'Hormônios e corticoides',ant:'Antídotos',out:'Outros'};
-const CAT={cls:'Identificação de classe do fármaco',ind:'Indicação (para que serve)',dil:'Diluição e reconstituição',pos:'Posologia',ae:'Efeitos adversos',ant:'Antídotos e compatibilidade',ins:'Instrumentos e instrumental cirúrgico',calc:'Cálculo de dose',gaso:'Gasometria',pcr:'PCR e Arritmias'};
-const CATS={cls:'Classe',ind:'Indicação',dil:'Diluição',pos:'Posologia',ae:'Efeitos adversos',ant:'Antídotos',ins:'Instrumentos',calc:'Cálculo',gaso:'Gasometria',pcr:'PCR'};
+const CAT={cls:'Identificação de classe do fármaco',ind:'Indicação (para que serve)',dil:'Diluição e reconstituição',pos:'Posologia',ae:'Efeitos adversos',ant:'Antídotos e compatibilidade',ins:'Instrumentos e instrumental cirúrgico',calc:'Cálculo de dose',gaso:'Gasometria',esc:'Escalas clínicas',fer:'Feridas e curativos',pcr:'PCR e Arritmias'};
+const CATS={cls:'Classe',ind:'Indicação',dil:'Diluição',pos:'Posologia',ae:'Efeitos adversos',ant:'Antídotos',ins:'Instrumentos',calc:'Cálculo',gaso:'Gasometria',esc:'Escalas',fer:'Feridas',pcr:'PCR'};
 const CLS_IDS=['Cefazolina#1','Cefepima#1','Meropenem#0'];
 const ROLES=['Estudante de enfermagem','Técnico(a) de enfermagem','Enfermeiro(a)','Estudante de medicina','Médico(a)','Estudante de farmácia','Farmacêutico(a)','Professor(a)','Outro'];
 const $=s=>document.querySelector(s);
@@ -181,6 +181,19 @@ $('#f-prof').addEventListener('submit',e=>{
   save();renderProfile();renderHello();toast('Perfil salvo');
 });
 $('#logout').onclick=async()=>{if(USER&&isCloud()&&(pushT||LS.get(SYNC+USER,{}).st==='pendente')&&tokenValid()){toast('Salvando seus dados…');await pushNow()}try{window.google&&google.accounts.id.disableAutoSelect()}catch(e){}if(USER)delUTok(USER);LS.del(SK);SS.del(SK);USER=null;S=null;showAuth()};
+/* ---------- reportar erro ---------- */
+function openReport(item,area){let m=$('#rep-m');if(!m){m=document.createElement('div');m.id='rep-m';m.className='rep-m';document.body.appendChild(m)}
+  m.innerHTML=`<div class="rep-box" role="dialog" aria-modal="true" aria-labelledby="rep-t"><h2 id="rep-t">Avisar um erro</h2><p class="sub">Sobre: <b>${esc(item)}</b></p>
+  <label class="fld-label" for="rep-x">O que está errado ou desatualizado?</label><textarea id="rep-x" rows="5" maxlength="1500" placeholder="Ex.: a dose máxima está diferente da bula. Se puder, diga a fonte."></textarea>
+  <input id="rep-site" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+  <p class="hint">Não escreva nome nem dados de pacientes. O aviso é anônimo: não enviamos seu usuário.</p><p class="err" id="rep-e"></p>
+  <div class="actions" style="margin-top:8px"><button class="btn wide" id="rep-ok">Enviar</button><button class="btn ghost wide" id="rep-no">Cancelar</button></div></div>`;
+  m.hidden=false;$('#rep-x').focus();
+  const close=()=>{m.hidden=true;m.innerHTML=''};$('#rep-no').onclick=close;m.onclick=e=>{if(e.target===m)close()};
+  $('#rep-ok').onclick=async()=>{const t=$('#rep-x').value.trim();if(t.length<5){$('#rep-e').textContent='Escreva o que está errado.';return}
+    $('#rep-ok').disabled=true;try{const r=await fetch('/api/erro',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({item,area,texto:t,site:$('#rep-site').value})});
+      if(!r.ok)throw 0;close();toast('Obrigado! Seu aviso foi enviado.')}catch(e){$('#rep-ok').disabled=false;$('#rep-e').textContent='Não foi possível enviar agora. Verifique a internet e tente de novo.'}}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rep]');if(b&&!$('#app').hidden){e.preventDefault();openReport(b.dataset.rep,b.dataset.repA||'')}});
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
 
 /* ---------- navegação ---------- */
@@ -212,7 +225,7 @@ window.addEventListener('popstate',e=>{
 function show(v){
   scrollMem[view]=window.scrollY;
   document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
-  let tabV=v==='detalhe'?from:v;if(tabV==='fav')tabV=favFrom==='home'?'':'guia';if(tabV==='tabela')tabV=yFrom==='home'?'':'guia';if(['termos','instr','calc','cir','gaso'].includes(tabV))tabV='';
+  let tabV=v==='detalhe'?from:v;if(tabV==='fav')tabV=favFrom==='home'?'':'guia';if(tabV==='tabela')tabV=yFrom==='home'?'':'guia';if(['termos','instr','calc','cir','gaso','escalas','feridas'].includes(tabV))tabV='';
   document.body.classList.toggle('no-tabs',v==='home');
   document.querySelectorAll('.tab').forEach(t=>t.dataset.v===tabV?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current'));
   view=v;
@@ -233,6 +246,8 @@ function go(v){
   if(v==='cir'&&typeof renderCir==='function')renderCir();
   if(v==='pcr')renderPcr();
   if(v==='gaso'&&typeof renderGaso==='function')renderGaso();
+  if(v==='escalas'&&typeof renderEsc==='function')renderEsc();
+  if(v==='feridas'&&typeof renderFer==='function')renderFer();
   if(v==='calc'&&typeof initCalcExtras==='function')initCalcExtras();
   if(v==='guia')renderList();
   if(v==='tabela'){openTabela('','');return}
@@ -265,6 +280,8 @@ function renderHome(){
    ['guia','pill','',`Guia de medicamentos`,`${D.length} fichas: diluição, doses, vias e antídotos`],
    ['quiz','quiz','c-green','Quiz',`${bank().length} perguntas com desempenho por matéria`],
    ['pcr','pcr','c-red','PCR e Arritmias','Ritmos, arritmias, 5 Hs e 5 Ts e tipos de choque','Novo'],
+   ['escalas','calc','c-green','Escalas clínicas','Glasgow, Braden, Morse, RASS, dor e NEWS2 com calculadora','Novo'],
+   ['feridas','pill','c-amber','Feridas e curativos','Cicatrização, tecidos, coberturas e lesão por pressão','Novo'],
    ['gaso','gaso','c-red','Gasometria','pH, CO2 e HCO3: macete ROMI, tipos e exercícios','Novo'],
    ['instr','instr','','Instrumentos',`${nIn} materiais: jelcos, agulhas, sondas e mais`],
    ['cir','instr','c-green','Instrumental cirúrgico',`${typeof CIR!=='undefined'?CIR.length:0} fichas com desenho, partes e "não confunda"`,'Novo'],
@@ -511,7 +528,7 @@ function openDetail(id){
     ${compatHtml(d)}
     <div class="sec ref"><h3><i></i>Onde conferir</h3><p class="ref-note">Referências sugeridas para confirmar esta ficha. O texto foi escrito com base em referências usuais e não foi copiado de uma fonte única.</p><ul>${refsFor(d)}</ul></div>
   </article>
-  <div class="actions"><button class="btn wide" id="quiz-this">Quiz sobre ${esc(d.n.split(' ')[0])}</button></div>
+  <div class="actions"><button class="btn wide" id="quiz-this">Quiz sobre ${esc(d.n.split(' ')[0])}</button><button class="btn ghost wide" data-rep="${esc(d.n)}" data-rep-a="Medicamento">Encontrou um erro? Avise</button></div>
   <p class="note">Material de estudo. Antes de preparar ou administrar, confirme na bula, no protocolo da sua instituição e na prescrição.</p>`;
   updFav();show('detalhe');window.scrollTo(0,0);
   $('#quiz-this').onclick=()=>{QZ.tab='play';startQuiz({drug:d.id,cat:'all',n:99});from='quiz';show('quiz');window.scrollTo(0,0)};
@@ -550,6 +567,8 @@ function bank(){
   if(typeof YQ!=='undefined')YQ.forEach((q,i)=>out.push({id:'yq#'+i,cat:'ant',d:null,yq:1,text:q[0],ok:q[1],opts:[q[1],q[2],q[3],q[4]],exp:q[5]}));
   if(typeof INSTR_Q!=='undefined')INSTR_Q.forEach((q,i)=>{const it=INSTR.find(x=>x.id===q[0]);out.push({id:'in#'+i,cat:'ins',d:null,ins:q[0],insN:it?it.n:'',text:q[1],ok:q[2],opts:[q[2],q[3],q[4],q[5]],exp:q[6]})});
   if(typeof CIR_Q!=='undefined')CIR_Q.forEach((q,i)=>{const it=CIR.find(x=>x.id===q[0]);out.push({id:'ci#'+i,cat:'ins',d:null,cir:q[0],insN:it?it.n:'',text:q[1],ok:q[2],opts:[q[2],q[3],q[4],q[5]],exp:q[6]})});
+  if(typeof ESC_Q!=='undefined')ESC_Q.forEach((q,i)=>out.push({id:'es#'+i,cat:'esc',d:null,go:'escalas',text:q[0],ok:q[1],opts:[q[1],q[2],q[3],q[4]],exp:q[5]}));
+  if(typeof FER_Q!=='undefined')FER_Q.forEach((q,i)=>out.push({id:'fe#'+i,cat:'fer',d:null,go:'feridas',text:q[0],ok:q[1],opts:[q[1],q[2],q[3],q[4]],exp:q[5]}));
   if(typeof GASO_Q!=='undefined')GASO_Q.forEach((q,i)=>out.push({id:'gs#'+i,cat:'gaso',d:null,gaso:1,text:q[0],ok:q[1],opts:[q[1],q[2],q[3],q[4]],exp:q[5]}));
   if(typeof CALC_Q!=='undefined')CALC_Q.forEach((q,i)=>out.push({id:'ca#'+i,cat:'calc',d:null,calc:1,text:q[0],ok:q[1],opts:[q[1],q[2],q[3],q[4]],exp:q[5]}));
   if(typeof PCR_Q!=='undefined')PCR_Q.forEach((q,i)=>out.push({id:'pc#'+i,cat:'pcr',d:null,pcr:1,img:q[6]||'',text:q[0],ok:q[1],opts:[q[1],q[2],q[3],q[4]],exp:q[5]}));
@@ -562,8 +581,11 @@ function startQuiz(cfg){
   if(cfg.drug!=null)b=b.filter(q=>q.d&&q.d.id===cfg.drug);
   if(cfg.fav)b=b.filter(q=>q.d&&isFav(q.d));
   if(cfg.cat&&cfg.cat!=='all')b=b.filter(q=>q.cat===cfg.cat);
+  if(cfg.sim){const by={};shuffle(b).forEach(q=>(by[q.cat]=by[q.cat]||[]).push(q));const ks=shuffle(Object.keys(by)),pick=[];
+    while(pick.length<cfg.n&&ks.some(k=>by[k].length))ks.forEach(k=>{if(pick.length<cfg.n&&by[k].length)pick.push(by[k].pop())});b=shuffle(pick)}
   QZ.list=shuffle(b).slice(0,cfg.n||10).map(q=>({...q,opts:shuffle(q.opts)}));
-  QZ.i=0;QZ.score=0;QZ.wrong=[];QZ.active=true;
+  QZ.i=0;QZ.score=0;QZ.wrong=[];QZ.active=true;clearInterval(QZ.tm);QZ.sim=!!cfg.sim;QZ.pick=null;QZ.res={};
+  if(QZ.sim){QZ.t0=Date.now();QZ.lim=QZ.list.length*90000;QZ.tm=setInterval(simTick,1000)}
   if(!QZ.list.length){QZ.active=false;renderQuizHome();return}
   renderQ();
 }
@@ -587,6 +609,8 @@ function renderQuizHome(){
     $('#qz-cat').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;QZ.cat=b.dataset.k;renderQuizHome()};
     $('#qz-n').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;QZ.n=+b.dataset.n;renderQuizHome()};
     $('#qz-go').onclick=()=>{startQuiz({cat:QZ.cat,n:QZ.n});window.scrollTo(0,0)};
+    $('#sim-n').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;QZ.simN=+b.dataset.n;renderQuizHome()};
+    $('#sim-go').onclick=()=>{startQuiz({sim:true,cat:'all',n:QZ.simN||40});window.scrollTo(0,0)};
   }else if(QZ.tab==='perf'){
     const r=$('#qz-reset');if(r)r.onclick=()=>{QZ.confirm=true;renderQuizHome()};
     const n=$('#qz-no');if(n)n.onclick=()=>{QZ.confirm=false;renderQuizHome()};
@@ -599,6 +623,9 @@ function playHtml(){
   return `<div class="panel"><p class="fld-label">Matéria</p><div class="opt-group" id="qz-cat">${cats.map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="${QZ.cat===k}">${l}</button>`).join('')}</div>
     <p class="fld-label">Número de perguntas</p><div class="opt-group" id="qz-n">${[10,20,30,999].map(n=>`<button class="chip mono" data-n="${n}" aria-pressed="${QZ.n===n}">${n===999?'Todas':n}</button>`).join('')}</div>
     <button class="btn full" id="qz-go">Começar quiz</button></div>
+  <div class="panel sim-p"><h2>Simulado</h2><p class="sub">Questões misturadas de todas as matérias, com cronômetro (1 min e meio por questão). A resposta só aparece no final, como numa prova.</p>
+    <div class="opt-group" id="sim-n">${[20,40,60].map(n=>`<button class="chip mono" data-n="${n}" aria-pressed="${(QZ.simN||40)===n}">${n} questões</button>`).join('')}</div>
+    <button class="btn full" id="sim-go">Começar simulado</button></div>
   <p class="note">Veja seus acertos por matéria na aba Desempenho.</p>`;
 }
 function perfHtml(){
@@ -616,8 +643,24 @@ function perfHtml(){
   ${hist.length?`<div class="panel"><h2>Últimos quizzes</h2><div class="hist">${hist.map(h=>`<div><span>${esc(h.t)} · ${esc(h.w)}</span><strong class="mono">${h.s}/${h.n}</strong></div>`).join('')}</div></div>`:''}
   <div class="panel">${QZ.confirm?`<p style="margin:0 0 12px;font-weight:600">Apagar todo o seu desempenho? Isso não pode ser desfeito.</p><div class="actions" style="margin-top:0"><button class="btn danger wide" id="qz-yes">Apagar</button><button class="btn ghost wide" id="qz-no">Cancelar</button></div>`:`<button class="btn ghost full" id="qz-reset">Zerar desempenho</button>`}</div>`;
 }
+const mmss=ms=>{const t=Math.max(0,Math.round(ms/1000));return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`};
+function simTick(){if(!QZ.active||!QZ.sim){clearInterval(QZ.tm);return}const left=QZ.lim-(Date.now()-QZ.t0),el=$('#sim-tm');if(el){el.textContent='⏱ '+mmss(left);el.classList.toggle('low',left<60000)}
+  if(left<=0){clearInterval(QZ.tm);toast('Tempo esgotado!');finish()}}
+function simConfirm(){const q=QZ.list[QZ.i],right=q.opts[QZ.pick]===q.ok;const st=S.stats[q.cat]||(S.stats[q.cat]=[0,0]);st[1]++;
+  S.drug=S.drug||{};if(q.d){const dr=S.drug[q.d.n]||(S.drug[q.d.n]=[0,0]);dr[1]++;if(right)dr[0]++}
+  const r=QZ.res[q.cat]||(QZ.res[q.cat]=[0,0]);r[1]++;if(right){st[0]++;r[0]++;QZ.score++}else QZ.wrong.push({...q,your:q.opts[QZ.pick]});save();
+  QZ.pick=null;if(QZ.i===QZ.list.length-1)finish();else{QZ.i++;renderQ();window.scrollTo(0,0)}}
 function renderQ(){
   const q=QZ.list[QZ.i],tot=QZ.list.length;
+  if(QZ.sim){$('#quiz').innerHTML=`<div class="q-top"><button class="icon-btn" id="qz-exit" aria-label="Sair do simulado"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    <span class="mono" style="color:var(--muted);font-size:14px">${QZ.i+1} / ${tot}</span><span class="mono sim-tm" id="sim-tm">⏱ ${mmss(QZ.lim-(Date.now()-QZ.t0))}</span></div>
+  <div class="q-prog"><span style="width:${QZ.i/tot*100}%"></span></div><p class="eyebrow" style="margin:10px 0 0">Simulado · ${CATS[q.cat]}</p>
+  <p class="q-text">${esc(q.text)}</p>${q.img&&typeof ecgSvg==='function'?`<div class="q-img">${ecgSvg(q.img)}</div>`:''}
+  <div class="opts">${q.opts.map((o,i)=>`<button class="opt${QZ.pick===i?' sel':''}" data-i="${i}" style="--i:${i}"><b>${'ABCD'[i]}</b><span>${esc(o)}</span></button>`).join('')}</div>
+  <button class="btn next" id="sim-ok" ${QZ.pick==null?'disabled':''}>${QZ.i===tot-1?'Entregar simulado':'Confirmar e seguir'}</button>`;
+    $('#qz-exit').onclick=()=>{if(!confirm('Sair do simulado? As respostas dadas até agora contam no desempenho.'))return;clearInterval(QZ.tm);QZ.active=false;renderQuizHome();window.scrollTo(0,0)};
+    document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{QZ.pick=+b.dataset.i;document.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b));$('#sim-ok').disabled=false});
+    $('#sim-ok').onclick=simConfirm;return}
   $('#quiz').innerHTML=`<div class="q-top"><button class="icon-btn" id="qz-exit" aria-label="Sair do quiz"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     <span class="mono" id="qz-sc" style="color:var(--muted);font-size:14px">${QZ.i+1} / ${tot} · ${QZ.score} acertos</span><span class="q-cat">${CATS[q.cat]}</span></div>
   <div class="q-prog"><span style="width:${QZ.i/tot*100}%"></span></div>
@@ -638,15 +681,16 @@ function answer(i){
   $('#qz-sc').textContent=`${QZ.i+1} / ${QZ.list.length} · ${QZ.score} acertos`;
   $('#qz-fb').innerHTML=`<div class="fb ${right?'ok':'no'}"><h3>${right?'Correto':'Resposta incorreta'}</h3>
     ${right?'':`<p><strong>Certa:</strong> ${esc(q.ok)}</p>`}<p>${esc(q.exp||'')}</p>
-    <button class="link" id="qz-see">${q.d?'Ver ficha de '+esc(q.d.n):q.pcr?'Ver na aba PCR e Arritmias':q.calc?'Abrir a calculadora de dose':q.gaso?'Ver na aba Gasometria':q.yq?'Ver Compatibilidade em Y':'Ver '+esc(q.insN||'instrumento')}</button></div>
+    <button class="link" id="qz-see">${q.d?'Ver ficha de '+esc(q.d.n):q.pcr?'Ver na aba PCR e Arritmias':q.calc?'Abrir a calculadora de dose':q.go==='escalas'?'Ver na aba Escalas':q.go==='feridas'?'Ver na aba Feridas e curativos':q.gaso?'Ver na aba Gasometria':q.yq?'Ver Compatibilidade em Y':'Ver '+esc(q.insN||'instrumento')}</button></div>
     <button class="btn next" id="qz-next">${last?'Ver resultado':'Próxima pergunta'}</button>`;
-  $('#qz-see').onclick=()=>q.d?openDetail(q.d.id):q.pcr?go('pcr'):q.calc?go('calc'):q.gaso?go('gaso'):q.yq?go('tabela'):q.cir?openCir(q.cir):openInstr(q.ins);
+  $('#qz-see').onclick=()=>q.d?openDetail(q.d.id):q.pcr?go('pcr'):q.calc?go('calc'):q.go?go(q.go):q.gaso?go('gaso'):q.yq?go('tabela'):q.cir?openCir(q.cir):openInstr(q.ins);
   $('#qz-next').onclick=()=>{if(last)finish();else{QZ.i++;renderQ()}window.scrollTo(0,0)};
   $('#qz-next').scrollIntoView({block:'nearest',behavior:'smooth'});
 }
 function finish(){
-  const n=QZ.list.length,s=QZ.score,p=Math.round(s/n*100),c=QZ.cfg;
-  const t=c.ids?'Revisão de erros':c.drug!=null?D[c.drug].n:c.fav?'Favoritos':(c.cat==='all'?'Todos os temas':CAT[c.cat]);
+  clearInterval(QZ.tm);const sim=QZ.sim;let n=QZ.list.length;if(sim)n=Object.values(QZ.res).reduce((a,r)=>a+r[1],0)||QZ.list.length;
+  const s=QZ.score,p=Math.round(s/n*100),c=QZ.cfg;
+  const t=sim?`Simulado (${QZ.list.length} questões)`:c.ids?'Revisão de erros':c.drug!=null?D[c.drug].n:c.fav?'Favoritos':(c.cat==='all'?'Todos os temas':CAT[c.cat]);
   S.hist.push({t,w:new Date().toLocaleDateString('pt-BR'),s,n});S.hist=S.hist.slice(-30);save();
   const msg=p>=90?'Excelente! Você domina este conteúdo.':p>=70?'Muito bom. Revise os erros para fixar.':p>=50?'No caminho certo. Vale reler as fichas.':'Continue estudando. Revise as fichas e tente de novo.';
   QZ.active=false;
@@ -654,8 +698,9 @@ function finish(){
   $('#quiz').innerHTML=`<div class="panel result" style="margin-top:16px"><p class="eyebrow">${esc(t)}</p>
     <div class="ring-wrap"><svg class="ring" viewBox="0 0 170 170" width="170" height="170" aria-hidden="true"><circle class="trk" cx="85" cy="85" r="${R}"/><circle class="val" cx="85" cy="85" r="${R}" stroke="${col}" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p/100)}" style="--full:${C}"/></svg><p class="big"><span><span id="res-n">${s}</span><small>/${n}</small></span></p></div>
     <p style="font-weight:700;margin:0">${p}% de acertos</p><p style="color:var(--muted);margin:6px 0 0">${msg}</p>
+    ${sim?`<p class="sub" style="margin:8px 0 0">Tempo usado: <b>${mmss(Math.min(QZ.lim,Date.now()-QZ.t0))}</b>${n<QZ.list.length?` · ${QZ.list.length-n} sem resposta`:''}</p><div class="sim-res">${Object.entries(QZ.res).map(([k,r])=>`<div><span>${CAT[k]}</span><b>${r[0]}/${r[1]}</b></div>`).join('')}</div>`:''}
     <div class="actions" style="justify-content:center">${QZ.wrong.length?`<button class="btn wide" id="qz-redo">Refazer os ${QZ.wrong.length} erros</button>`:''}<button class="btn ghost wide" id="qz-new">Novo quiz</button><button class="btn ghost wide" id="qz-perf">Ver desempenho</button></div></div>
-  ${QZ.wrong.length?`<div class="panel"><h2>Para revisar</h2><div class="review">${QZ.wrong.map(q=>`<div class="it"><p>${esc(q.text)}</p><p class="ans">${esc(q.ok)}</p>${q.d?`<button class="link" style="margin-top:4px" data-id="${q.d.id}">Ver ficha</button>`:q.pcr?`<button class="link" style="margin-top:4px" data-go="pcr">Ver na aba PCR</button>`:q.calc?`<button class="link" style="margin-top:4px" data-go="calc">Abrir a calculadora</button>`:q.gaso?`<button class="link" style="margin-top:4px" data-go="gaso">Ver na aba Gasometria</button>`:q.yq?`<button class="link" style="margin-top:4px" data-go="tabela">Ver Compatibilidade em Y</button>`:q.cir?`<button class="link" style="margin-top:4px" data-cir-open="${q.cir}">Ver ficha do instrumento</button>`:`<button class="link" style="margin-top:4px" data-ins="${q.ins}">Ver instrumento</button>`}</div>`).join('')}</div></div>`:''}`;
+  ${QZ.wrong.length?`<div class="panel"><h2>Para revisar</h2><div class="review">${QZ.wrong.map(q=>`<div class="it"><p>${esc(q.text)}</p><p class="ans">${esc(q.ok)}</p>${q.your?`<p class="sub" style="margin:2px 0">Você marcou: ${esc(q.your)}</p><p class="sub" style="margin:2px 0">${esc(q.exp||'')}</p>`:''}${q.d?`<button class="link" style="margin-top:4px" data-id="${q.d.id}">Ver ficha</button>`:q.pcr?`<button class="link" style="margin-top:4px" data-go="pcr">Ver na aba PCR</button>`:q.calc?`<button class="link" style="margin-top:4px" data-go="calc">Abrir a calculadora</button>`:q.go?`<button class="link" style="margin-top:4px" data-go="${q.go}">Ver o conteúdo</button>`:q.gaso?`<button class="link" style="margin-top:4px" data-go="gaso">Ver na aba Gasometria</button>`:q.yq?`<button class="link" style="margin-top:4px" data-go="tabela">Ver Compatibilidade em Y</button>`:q.cir?`<button class="link" style="margin-top:4px" data-cir-open="${q.cir}">Ver ficha do instrumento</button>`:`<button class="link" style="margin-top:4px" data-ins="${q.ins}">Ver instrumento</button>`}</div>`).join('')}</div></div>`:''}`;
   countUp($('#res-n'),s);if(p>=70)setTimeout(confetti,350);
   const ids=QZ.wrong.map(q=>q.id);
   const r=$('#qz-redo');if(r)r.onclick=()=>{startQuiz({ids,n:ids.length});window.scrollTo(0,0)};
