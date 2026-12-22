@@ -615,6 +615,13 @@ input.in-ok{border-color:var(--ok)!important;background:var(--ok-soft)!important
 .sim-res{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:12px;text-align:left}.sim-res div{background:var(--surface-2);border-radius:10px;padding:8px 10px;display:flex;justify-content:space-between;gap:8px;font-size:13.5px}.sim-res b{font-family:var(--f-mono)}
 .rep-m{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:100;padding:16px}.rep-m[hidden]{display:none}
 .rep-box{background:var(--surface);border-radius:16px;padding:18px;max-width:480px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.25)}.rep-box h2{margin:0 0 4px}.rep-box textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px;font:inherit;background:var(--surface-2);color:var(--ink);resize:vertical;box-sizing:border-box}
+.bus-s{margin:18px 0 0;height:52px;border-radius:14px}.bus-s:focus-within{border-color:var(--accent)}
+[hidden].bus-hide{display:none!important}
+#bus-res{margin-top:14px}.bus-g{margin:0 0 20px}.bus-g h2{font-size:15px;margin:0 0 8px;display:flex;gap:8px;align-items:center}.bus-g h2 span{font-family:var(--f-mono);font-size:12.5px;color:var(--muted);background:var(--surface-2);border-radius:999px;padding:1px 8px}
+.bus-it{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin:0 0 7px;font:inherit;color:var(--ink);cursor:pointer}.bus-it:hover{border-color:var(--accent)}
+.bus-it b{display:block;font-size:16px}.bus-it small{display:block;font-size:14px;line-height:1.4;color:var(--muted);margin-top:2px}
+.bus-hl{outline:3px solid var(--accent);outline-offset:3px;transition:outline-color .4s}
+.sim-c{font-size:14.5px;color:var(--muted);margin:8px 0 14px}.sim-c .ok{color:var(--ok);font-weight:600}#sim-go:disabled{opacity:.5;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -678,8 +685,10 @@ input.in-ok{border-color:var(--ok)!important;background:var(--ok-soft)!important
 <h1>O que vamos estudar hoje?</h1>
 <div class="hero-stats"><span><b id="hm-p">—</b>de acertos</span><span><b id="hm-q">0</b>respondidas</span><span><b id="hm-f">0</b>favoritos</span></div>
 </div></header>
-<div class="wrap"><div class="home-grid" id="home-grid"></div>
-<button type="button" class="ylink home-prof" data-go="perfil"><span><b>Meu perfil</b><small>Seus dados, sincronização na nuvem, aviso e privacidade</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button>
+<div class="wrap"><label class="search bus-s" for="bus-q"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="bus-q" type="search" placeholder="Buscar em todo o EnfBase" aria-label="Buscar em todo o EnfBase" autocomplete="off" enterkeyhint="search"></label>
+<div id="bus-res" hidden></div>
+<div class="home-grid bus-hide" id="home-grid"></div>
+<button type="button" class="ylink home-prof bus-hide" data-go="perfil"><span><b>Meu perfil</b><small>Seus dados, sincronização na nuvem, aviso e privacidade</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button>
 <p class="note">Material de estudo. Não substitui bula, protocolo institucional ou prescrição.</p>
 <p class="credit-foot">EnfBase · criado por <b>Thiago Moreira Chaves</b>, Estudante de Enfermagem</p></div>
 </section>
@@ -837,6 +846,7 @@ input.in-ok{border-color:var(--ok)!important;background:var(--ok-soft)!important
 <script src="/escalas.js"></script>
 <script src="/escalas2.js"></script>
 <script src="/feridas.js"></script>
+<script src="/busca.js"></script>
 <script src="/app.js"></script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}</script>
 </body>

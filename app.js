@@ -253,7 +253,7 @@ function go(v){
   if(v==='tabela'){openTabela('','');return}
   show(v);window.scrollTo(0,0);
 }
-document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>go(t.dataset.v)));
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{if(t.dataset.v==='home'&&typeof busClear==='function')busClear();go(t.dataset.v)}));
 document.addEventListener('click',e=>{const m=e.target.closest('[data-mani]');if(m&&!$('#app').hidden){QZ.tab='int';QZ.active=false;go('quiz');return}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&!$('#app').hidden){e.preventDefault();go(b.dataset.go)}});
 
@@ -274,6 +274,7 @@ const NOVO_DIAS=15;
 const novo=d=>{const [y,m,a]=d.split('-').map(Number);return Date.now()<new Date(y,m-1,a+NOVO_DIAS).getTime()?'Novo':''};
 function renderHome(){
   if(!USER)return;
+  if(typeof initBusca==='function')initBusca();
   const a=acct();
   $('#home-hello').textContent=`Olá, ${a.name.split(' ')[0]} · ${roleText(a)}`;
   const tot=Object.values(S.stats).reduce((m,x)=>[m[0]+x[0],m[1]+x[1]],[0,0]);
@@ -577,14 +578,17 @@ function bank(){
   if(typeof PCR_Q!=='undefined')PCR_Q.forEach((q,i)=>out.push({id:'pc#'+i,cat:'pcr',d:null,pcr:1,img:q[6]||'',text:q[0],ok:q[1],opts:[q[1],q[2],q[3],q[4]],exp:q[5]}));
   return BANK=out;
 }
-const QZ={active:false,tab:'play',cat:'all',n:10,list:[],i:0,score:0,wrong:[],cfg:null,confirm:false};
+/* temas do simulado: [chave, nome, quais perguntas entram] */
+const SIM_T=[['med','Medicamentos',q=>['cls','ind','dil','pos','ae'].includes(q.cat)],['ant','Antídotos e compatibilidade',q=>q.cat==='ant'],['pcr','PCR, arritmias e choque',q=>q.cat==='pcr'],['esc','Escalas clínicas',q=>q.cat==='esc'],['gaso','Gasometria',q=>q.cat==='gaso'],['fer','Feridas e curativos',q=>q.cat==='fer'],['calc','Cálculo de dose',q=>q.cat==='calc'],['ins','Materiais e instrumentos',q=>q.cat==='ins'&&!q.cir],['cir','Instrumental cirúrgico',q=>q.cat==='ins'&&!!q.cir]];
+const SIM_MIN=4;
+const QZ={active:false,tab:'play',cat:'all',n:10,list:[],i:0,score:0,wrong:[],cfg:null,confirm:false,simTh:[]};
 function startQuiz(cfg){
   QZ.cfg=cfg;let b=bank();
   if(cfg.ids)b=b.filter(q=>cfg.ids.includes(q.id));
   if(cfg.drug!=null)b=b.filter(q=>q.d&&q.d.id===cfg.drug);
   if(cfg.fav)b=b.filter(q=>q.d&&isFav(q.d));
   if(cfg.cat&&cfg.cat!=='all')b=b.filter(q=>q.cat===cfg.cat);
-  if(cfg.sim){const by={};shuffle(b).forEach(q=>(by[q.cat]=by[q.cat]||[]).push(q));const ks=shuffle(Object.keys(by)),pick=[];
+  if(cfg.sim){const by={},th=SIM_T.filter(t=>!cfg.themes||cfg.themes.includes(t[0]));shuffle(b).forEach(q=>{const t=th.find(x=>x[2](q));if(t)(by[t[0]]=by[t[0]]||[]).push({...q,th:t[0]})});const ks=shuffle(Object.keys(by)),pick=[];
     while(pick.length<cfg.n&&ks.some(k=>by[k].length))ks.forEach(k=>{if(pick.length<cfg.n&&by[k].length)pick.push(by[k].pop())});b=shuffle(pick)}
   QZ.list=shuffle(b).slice(0,cfg.n||10).map(q=>({...q,opts:shuffle(q.opts)}));
   QZ.i=0;QZ.score=0;QZ.wrong=[];QZ.active=true;clearInterval(QZ.tm);QZ.sim=!!cfg.sim;QZ.pick=null;QZ.res={};
@@ -613,7 +617,11 @@ function renderQuizHome(){
     $('#qz-n').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;QZ.n=+b.dataset.n;renderQuizHome()};
     $('#qz-go').onclick=()=>{startQuiz({cat:QZ.cat,n:QZ.n});window.scrollTo(0,0)};
     $('#sim-n').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;QZ.simN=+b.dataset.n;renderQuizHome()};
-    $('#sim-go').onclick=()=>{startQuiz({sim:true,cat:'all',n:QZ.simN||40});window.scrollTo(0,0)};
+    const simUp=()=>{const n=QZ.simTh.length,f=SIM_MIN-n;document.querySelectorAll('#sim-t .chip').forEach(b=>b.setAttribute('aria-pressed',QZ.simTh.includes(b.dataset.t)));
+      $('#sim-c').textContent=f>0?`${n} de ${SIM_T.length} escolhidos. Falta${f>1?'m':''} ${f} para começar.`:`${n} temas escolhidos. As questões são divididas por igual entre eles.`;$('#sim-c').classList.toggle('ok',f<=0);$('#sim-go').disabled=f>0;$('#sim-all').textContent=n===SIM_T.length?'Desmarcar todos':'Marcar todos'};
+    $('#sim-t').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const t=b.dataset.t;QZ.simTh=QZ.simTh.includes(t)?QZ.simTh.filter(x=>x!==t):[...QZ.simTh,t];simUp()};
+    $('#sim-all').onclick=()=>{QZ.simTh=QZ.simTh.length===SIM_T.length?[]:SIM_T.map(t=>t[0]);simUp()};simUp();
+    $('#sim-go').onclick=()=>{if(QZ.simTh.length<SIM_MIN)return;startQuiz({sim:true,cat:'all',themes:QZ.simTh.slice(),n:QZ.simN||40});window.scrollTo(0,0)};
   }else if(QZ.tab==='perf'){
     const r=$('#qz-reset');if(r)r.onclick=()=>{QZ.confirm=true;renderQuizHome()};
     const n=$('#qz-no');if(n)n.onclick=()=>{QZ.confirm=false;renderQuizHome()};
@@ -626,7 +634,10 @@ function playHtml(){
   return `<div class="panel"><p class="fld-label">Matéria</p><div class="opt-group" id="qz-cat">${cats.map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="${QZ.cat===k}">${l}</button>`).join('')}</div>
     <p class="fld-label">Número de perguntas</p><div class="opt-group" id="qz-n">${[10,20,30,999].map(n=>`<button class="chip mono" data-n="${n}" aria-pressed="${QZ.n===n}">${n===999?'Todas':n}</button>`).join('')}</div>
     <button class="btn full" id="qz-go">Começar quiz</button></div>
-  <div class="panel sim-p"><h2>Simulado</h2><p class="sub">Questões misturadas de todas as matérias, com cronômetro (1 min e meio por questão). A resposta só aparece no final, como numa prova.</p>
+  <div class="panel sim-p"><h2>Simulado</h2><p class="sub">Escolha os temas e faça como numa prova: com cronômetro (1 min e meio por questão) e a resposta só no final.</p>
+    <p class="fld-label">Temas (no mínimo ${SIM_MIN})</p><div class="opt-group" id="sim-t">${SIM_T.map(([k,l])=>`<button class="chip" data-t="${k}">${l}</button>`).join('')}</div>
+    <p class="sim-c"><span id="sim-c" role="status"></span> <button type="button" class="link" id="sim-all">Marcar todos</button></p>
+    <p class="fld-label">Número de questões</p>
     <div class="opt-group" id="sim-n">${[20,40,60].map(n=>`<button class="chip mono" data-n="${n}" aria-pressed="${(QZ.simN||40)===n}">${n} questões</button>`).join('')}</div>
     <button class="btn full" id="sim-go">Começar simulado</button></div>
   <p class="note">Veja seus acertos por matéria na aba Desempenho.</p>`;
@@ -651,7 +662,7 @@ function simTick(){if(!QZ.active||!QZ.sim){clearInterval(QZ.tm);return}const lef
   if(left<=0){clearInterval(QZ.tm);toast('Tempo esgotado!');finish()}}
 function simConfirm(){const q=QZ.list[QZ.i],right=q.opts[QZ.pick]===q.ok;const st=S.stats[q.cat]||(S.stats[q.cat]=[0,0]);st[1]++;
   S.drug=S.drug||{};if(q.d){const dr=S.drug[q.d.n]||(S.drug[q.d.n]=[0,0]);dr[1]++;if(right)dr[0]++}
-  const r=QZ.res[q.cat]||(QZ.res[q.cat]=[0,0]);r[1]++;if(right){st[0]++;r[0]++;QZ.score++}else QZ.wrong.push({...q,your:q.opts[QZ.pick]});save();
+  const r=QZ.res[q.th]||(QZ.res[q.th]=[0,0]);r[1]++;if(right){st[0]++;r[0]++;QZ.score++}else QZ.wrong.push({...q,your:q.opts[QZ.pick]});save();
   QZ.pick=null;if(QZ.i===QZ.list.length-1)finish();else{QZ.i++;renderQ();window.scrollTo(0,0)}}
 function renderQ(){
   const q=QZ.list[QZ.i],tot=QZ.list.length;
@@ -701,7 +712,7 @@ function finish(){
   $('#quiz').innerHTML=`<div class="panel result" style="margin-top:16px"><p class="eyebrow">${esc(t)}</p>
     <div class="ring-wrap"><svg class="ring" viewBox="0 0 170 170" width="170" height="170" aria-hidden="true"><circle class="trk" cx="85" cy="85" r="${R}"/><circle class="val" cx="85" cy="85" r="${R}" stroke="${col}" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p/100)}" style="--full:${C}"/></svg><p class="big"><span><span id="res-n">${s}</span><small>/${n}</small></span></p></div>
     <p style="font-weight:700;margin:0">${p}% de acertos</p><p style="color:var(--muted);margin:6px 0 0">${msg}</p>
-    ${sim?`<p class="sub" style="margin:8px 0 0">Tempo usado: <b>${mmss(Math.min(QZ.lim,Date.now()-QZ.t0))}</b>${n<QZ.list.length?` · ${QZ.list.length-n} sem resposta`:''}</p><div class="sim-res">${Object.entries(QZ.res).map(([k,r])=>`<div><span>${CAT[k]}</span><b>${r[0]}/${r[1]}</b></div>`).join('')}</div>`:''}
+    ${sim?`<p class="sub" style="margin:8px 0 0">Tempo usado: <b>${mmss(Math.min(QZ.lim,Date.now()-QZ.t0))}</b>${n<QZ.list.length?` · ${QZ.list.length-n} sem resposta`:''}</p><div class="sim-res">${Object.entries(QZ.res).map(([k,r])=>`<div><span>${SIM_T.find(t=>t[0]===k)[1]}</span><b>${r[0]}/${r[1]}</b></div>`).join('')}</div>`:''}
     <div class="actions" style="justify-content:center">${QZ.wrong.length?`<button class="btn wide" id="qz-redo">Refazer os ${QZ.wrong.length} erros</button>`:''}<button class="btn ghost wide" id="qz-new">Novo quiz</button><button class="btn ghost wide" id="qz-perf">Ver desempenho</button></div></div>
   ${QZ.wrong.length?`<div class="panel"><h2>Para revisar</h2><div class="review">${QZ.wrong.map(q=>`<div class="it"><p>${esc(q.text)}</p><p class="ans">${esc(q.ok)}</p>${q.your?`<p class="sub" style="margin:2px 0">Você marcou: ${esc(q.your)}</p><p class="sub" style="margin:2px 0">${esc(q.exp||'')}</p>`:''}${q.d?`<button class="link" style="margin-top:4px" data-id="${q.d.id}">Ver ficha</button>`:q.pcr?`<button class="link" style="margin-top:4px" data-go="pcr">Ver na aba PCR</button>`:q.calc?`<button class="link" style="margin-top:4px" data-go="calc">Abrir a calculadora</button>`:q.go?`<button class="link" style="margin-top:4px" data-go="${q.go}">Ver o conteúdo</button>`:q.gaso?`<button class="link" style="margin-top:4px" data-go="gaso">Ver na aba Gasometria</button>`:q.yq?`<button class="link" style="margin-top:4px" data-go="tabela">Ver Compatibilidade em Y</button>`:q.cir?`<button class="link" style="margin-top:4px" data-cir-open="${q.cir}">Ver ficha do instrumento</button>`:`<button class="link" style="margin-top:4px" data-ins="${q.ins}">Ver instrumento</button>`}</div>`).join('')}</div></div>`:''}`;
   countUp($('#res-n'),s);if(p>=70)setTimeout(confetti,350);

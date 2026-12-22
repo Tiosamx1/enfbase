@@ -100,6 +100,7 @@ function renderEsc(){const box=$('#esc-body');if(!box)return;
     const r=e.target.closest('[data-esr]');if(r){const s=ESC.find(x=>x.id===r.dataset.esr);s.items.forEach((_,i)=>delete ESCS.sel[s.id+'_'+i]);redraw(s);return}
     const g=e.target.closest('[data-esg]');if(g){ESCS.g=g.dataset.esg;list()}};
   $('#esq-go').onclick=()=>{QZ.tab='play';QZ.cat='esc';startQuiz({cat:'esc',n:10});show('quiz');window.scrollTo(0,0)}}
+function openEsc(id){ESCS.q='';ESCS.g='';ESCS.open[id]=true;go('escalas');setTimeout(()=>{const e=$('#es-'+id);if(e)e.scrollIntoView({block:'start'})},60)}
 const ESC_Q=[
 ['Qual a pontuação mínima e máxima da Escala de Coma de Glasgow (sem pupilas)?','3 a 15','0 a 15','1 a 10','6 a 23','Cada item tem pelo menos 1 ponto.'],
 ['Paciente abre os olhos ao ser chamado, está confuso e localiza a dor. Qual o Glasgow?','12','10','14','9','Ocular 3 + verbal 4 + motor 5 = 12.'],
