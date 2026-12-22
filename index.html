@@ -475,9 +475,9 @@ details.pcr-topic{display:block;padding:0}
 @media (min-width:600px){.label-top h2{font-size:38px}.q-text{font-size:24px}}
 
 /* fichas do instrumental cirúrgico */
-.cf,#cirint{--tl:#0f766e;--tl-s:#e3f3f0;--tl-b:#bfe3dc}
+:root{--tl:#0f766e;--tl-s:#e3f3f0;--tl-b:#bfe3dc}
 .cf{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 18px;scroll-margin-top:130px;box-shadow:var(--shadow)}
-@media (prefers-color-scheme: dark){.cf,#cirint{--tl:#5fd0c0;--tl-s:#123430;--tl-b:#1f4a44}}
+@media (prefers-color-scheme: dark){:root{--tl:#5fd0c0;--tl-s:#123430;--tl-b:#1f4a44}}
 .cf-h{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-bottom:10px}
 .cf-n{grid-row:span 2;background:var(--tl);color:#fff;font:800 20px/1 var(--f-display);border-radius:10px;padding:10px 10px;min-width:44px;text-align:center}
 .cf-cat{background:var(--tl);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:4px 10px;justify-self:start}
@@ -622,6 +622,13 @@ input.in-ok{border-color:var(--ok)!important;background:var(--ok-soft)!important
 .bus-it b{display:block;font-size:16px}.bus-it small{display:block;font-size:14px;line-height:1.4;color:var(--muted);margin-top:2px}
 .bus-hl{outline:3px solid var(--accent);outline-offset:3px;transition:outline-color .4s}
 .sim-c{font-size:14.5px;color:var(--muted);margin:8px 0 14px}.sim-c .ok{color:var(--ok);font-weight:600}#sim-go:disabled{opacity:.5;cursor:not-allowed}
+.rc-tag{display:inline-block;font-weight:700;font-size:13px;border-radius:999px;padding:2px 11px;white-space:nowrap}
+.rc-bar{display:grid;grid-template-columns:repeat(5,1fr);border-radius:12px;overflow:hidden;margin:12px 0}.rc-bar div{padding:10px 4px;text-align:center}.rc-bar b{display:block;font-size:13.5px}.rc-bar span{display:block;font-size:12px;line-height:1.25}
+.ritmo.rc-c{padding:0;border:2px solid var(--rc);overflow:hidden;margin-top:16px}.rc-c h4{margin:0;background:var(--rc);color:var(--rt);padding:12px 14px;font-size:17px;justify-content:space-between}.rc-c h4 .rtag{background:rgba(255,255,255,.22);color:inherit}.rc-in{padding:12px 14px}.rc-in p{margin:0 0 8px}.rc-in p:last-child{margin:6px 0 0}
+.rc-t{min-width:0}.rc-t td,.rc-t th{text-align:left!important}
+.rc-st{border-left:8px solid var(--rc);background:var(--surface-2);border-radius:10px;padding:10px 14px;margin-top:8px}.rc-st p{margin:3px 0 0;font-size:15px}
+.rc-sv{font-family:var(--f-mono);font-size:14px;margin:8px 0 0}
+.rc-op{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:9px}.rc-op button{border:0;border-radius:12px;min-height:52px;font:inherit;font-weight:700;font-size:16px;cursor:pointer}.rc-op button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}.rc-op .dim{opacity:.3}.rc-op .miss{opacity:.65}.rc-op .hit{outline:3px solid var(--ink);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -761,6 +768,10 @@ input.in-ok{border-color:var(--ok)!important;background:var(--ok-soft)!important
 <div class="panel"><h2>Droga vasoativa em BIC</h2><p class="sub">Converte dose em mcg/kg/min para mL/h.</p><div class="calc"><div class="field full"><label for="b-s">Solução</label><select id="b-s"></select></div><div class="field"><label for="b-mg">Total da droga (mg)</label><input id="b-mg" type="number" inputmode="decimal"></div><div class="field"><label for="b-vol">Volume final (mL)</label><input id="b-vol" type="number" inputmode="decimal"></div><div class="field"><label for="b-d">Dose (mcg/kg/min)</label><input id="b-d" type="number" inputmode="decimal" value="0.1" step="0.01"></div><div class="field"><label for="b-w">Peso (kg)</label><input id="b-w" type="number" inputmode="decimal" value="70"></div></div><div class="out" id="b-out"></div><p class="formula">mL/h = dose × peso × 60 ÷ concentração (mcg/mL)</p></div>
 <p class="note">Confira sempre com a prescrição e a padronização de soluções do seu hospital.</p>
 </div></section>
+<section id="v-risco" class="view" hidden><div class="wrap">
+<header class="top"><h1 class="h1p">Classificação de risco</h1><p class="subp">Manchester, START, obstetrícia e outras: o que significa cada cor</p></header>
+<div id="ris-body"></div>
+</div></section>
 <section id="v-escalas" class="view" hidden><div class="wrap">
 <header class="top"><h1 class="h1p">Escalas clínicas</h1><p class="subp">Toque em uma escala para abrir, marque as opções e veja o resultado</p></header>
 <div id="esc-body"></div>
@@ -846,6 +857,7 @@ input.in-ok{border-color:var(--ok)!important;background:var(--ok-soft)!important
 <script src="/escalas.js"></script>
 <script src="/escalas2.js"></script>
 <script src="/feridas.js"></script>
+<script src="/risco.js"></script>
 <script src="/busca.js"></script>
 <script src="/app.js"></script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}</script>

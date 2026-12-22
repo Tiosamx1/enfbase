@@ -1,6 +1,6 @@
 /* Busca geral da tela inicial: procura em todo o conteúdo do EnfBase, tolerante a erro de digitação. */
 const BUS={idx:null,q:'',more:{},hits:[]};
-const BUS_T={med:'Medicamentos',esc:'Escalas clínicas',pcr:'PCR, arritmias e choque',gaso:'Gasometria',fer:'Feridas e curativos',cir:'Instrumental cirúrgico',ins:'Materiais e instrumentos',calc:'Cálculos',comp:'Compatibilidade em Y',quiz:'Quiz',ter:'Termos técnicos'};
+const BUS_T={med:'Medicamentos',esc:'Escalas clínicas',pcr:'PCR, arritmias e choque',gaso:'Gasometria',fer:'Feridas e curativos',ris:'Classificação de risco',cir:'Instrumental cirúrgico',ins:'Materiais e instrumentos',calc:'Cálculos',comp:'Compatibilidade em Y',quiz:'Quiz',ter:'Termos técnicos'};
 const busWords=x=>norm(x).split(/[^a-z0-9]+/).filter(w=>w.length>1&&!SW.has(w));
 /* vai até um título (n-ésimo dentro da caixa) */
 function busGoTo(find){setTimeout(()=>{const el=find();if(!el)return;const dt=el.closest('details');if(dt)dt.open=true;const box=el.closest('.ritmo,.panel')||el;box.style.scrollMarginTop='14px';box.scrollIntoView({block:'start'});box.classList.add('bus-hl');setTimeout(()=>box.classList.remove('bus-hl'),2200)},80)}
@@ -19,6 +19,7 @@ function busBuild(){if(BUS.idx)return BUS.idx;const o=[],add=(t,n,al,d,x,go)=>o.
   const page=(t,v,html,box)=>heads(html,'h2,h4').forEach(h=>add(t,h.n,'',h.x.slice(0,160),h.x,()=>{go(v);busGoTo(()=>document.querySelectorAll(box+' h2,'+box+' h4')[h.i])}));
   if(typeof GASO_HTML!=='undefined')page('gaso','gaso',GASO_HTML(),'#gaso-body');
   if(typeof FER_HTML!=='undefined')page('fer','feridas',FER_HTML,'#fer-body');
+  if(typeof RISCO_HTML!=='undefined')page('ris','risco',RISCO_HTML(),'#ris-body');
   if(typeof COMPAT_HTML!=='undefined')page('comp','tabela',COMPAT_HTML,'#ytab');
   const calc=(n,al,d,h)=>add('calc',n,al,d,'',()=>{go('calc');busGoTo(()=>[...document.querySelectorAll('#v-calc h2')].find(x=>x.textContent.trim()===h))});
   calc('Cálculo de dose','regra de tres aspirar ml ampola frasco dosagem calculadora','Quantos mL aspirar do frasco ou da ampola.','Cálculo de dose');
@@ -31,6 +32,8 @@ function busBuild(){if(BUS.idx)return BUS.idx;const o=[],add=(t,n,al,d,x,go)=>o.
   qz('Interativo: eletrodos no manequim','monitorizacao eletrodo cardiaca','Arraste os eletrodos para o lugar certo.',()=>{QZ.tab='int';QZ.itab='mani'});
   qz('Interativo: instrumentos','cirurgiao mesa','Pedido do cirurgião, monte a mesa e mais.',()=>{QZ.tab='int';QZ.itab='cir'});
   qz('Interativo: choque','plantao caso clinico','Descubra o tipo de choque e escolha as condutas.',()=>{QZ.tab='int';QZ.itab='choque'});
+  qz('Interativo: classificação de risco','triagem manchester start cor','Classifique pacientes pela cor.',()=>{QZ.tab='int';QZ.itab='risco'});
+  qz('Interativo: prescrições','benzetacil calculo dose','Quantos frascos e quantos mL aspirar.',()=>{QZ.tab='int';QZ.itab='presc'});
   GL.forEach(g=>add('ter',g.n,'',g.d,'',()=>{GLS.type='';GLS.letter='';$('#gl-q').value=g.n;renderGloss(true);show('termos');window.scrollTo(0,0)}));
   o.forEach(e=>{e.nn=norm(e.n);e.nw=busWords(e.n);e.aw=busWords(e.al);e.tx=' '+norm([e.d,e.x].join(' ')).replace(/[^a-z0-9]+/g,' ')});
   return BUS.idx=o}
