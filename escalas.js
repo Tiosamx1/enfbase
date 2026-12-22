@@ -58,7 +58,22 @@ const ESC=[
  info:`<p>Cada sinal vital ganha de 0 a 3 pontos. <b>0 a 4</b> baixo · <b>5 a 6</b> médio · <b>7 ou mais</b> alto. Um único parâmetro com 3 pontos também pede avaliação urgente.</p><p>Em pacientes com DPOC e meta de SpO2 de 88 a 92% (escala 2 da SpO2), os pontos da saturação são diferentes: siga o protocolo da instituição.</p>`}
 ];
 const ESC_G=[['neu','Neurológicas'],['dor','Dor, sedação e delirium'],['uti','Gravidade e emergência'],['neo','Recém-nascido'],['cir','Centro cirúrgico'],['ris','Risco e dependência'],['ava','Avaliação clínica']];
-const ESCS={sel:{},open:{},g:''};
+const ESCS={sel:{},open:{},g:'',q:'',auto:null};
+/* palavras que levam a cada escala, além do nome */
+const ESC_K={glasgow:'consciencia coma tce trauma pupila pupilar midriase miose anisocoria ecg',gped:'crianca bebe lactente consciencia coma',cinc:'avc derrame triagem samu',nihss:'avc derrame gravidade',rankin:'avc derrame incapacidade',mrc:'forca muscular motora paresia plegia',flacc:'dor crianca bebe',bps:'dor intubado sedado uti',ramsay:'sedacao uti',cam:'delirium confusao uti',rass:'agitacao sedacao uti richmond',dor:'eva dor numerica analogica visual faces',apgar:'recem nascido bebe parto rn',silv:'recem nascido bebe respiratorio rn boletim',aldrete:'anestesia recuperacao srpa alta kroulik',elpo:'cirurgia posicionamento cirurgico mesa',sofa:'sepse orgaos uti mortalidade',qsofa:'sepse infeccao rapido',news:'sinais vitais alerta precoce piora',manch:'triagem classificacao risco cores emergencia urgencia',fug:'dependencia dimensionamento equipe classificacao paciente',katz:'idoso independencia atividades diarias avd',braden:'lesao pressao ulcera escara pele',morse:'queda quedas risco',bristol:'fezes evacuacao constipacao diarreia intestino coco',cacifo:'edema inchaco godet cacifo',flebite:'acesso venoso veia ins'};
+/* busca tolerante: nome certo primeiro, depois assunto, depois o mais parecido */
+function escFind(q){const tk=norm(q).split(/[^a-z0-9]+/).filter(t=>t&&!SW.has(t));if(!tk.length)return null;
+  const ratio=(t,w)=>Math.min(lev(t,w)/Math.max(t.length,w.length),w.length>t.length?lev(t,w.slice(0,t.length))/t.length+.05:9);
+  const all=ESC.map(s=>{const wd=x=>norm(x).split(/[^a-z0-9]+/).filter(w=>w.length>1&&!SW.has(w)&&w!=='escala'),nm=wd(s.ab+' '+s.n),kw=wd((ESC_K[s.id]||'')+' '+s.sub);
+    let sc=0,raw=0;tk.forEach(t=>{if(t==='escala'||t==='escalas')return;
+      const near=ws=>Math.min(9,...ws.filter(w=>w.length>2).map(w=>ratio(t,w))),fn=t.length>2?near(nm):9,fk=t.length>3?near((ESC_K[s.id]||'').split(' ')):9;
+      raw+=Math.min(fn,fk+.05);
+      sc+=nm.some(w=>w.startsWith(t))?0:kw.some(w=>w.startsWith(t))?1:t.length>3&&nm.some(w=>w.includes(t))?1:fn<=.35?3+fn:fk<=.3?4+fk:99});return {s,sc,raw}});
+  let r=all.filter(x=>x.sc<99);const exact=r.some(x=>x.sc<3);
+  if(exact)r=r.filter(x=>x.sc<3);
+  else if(!r.length)r=all.filter(x=>x.raw/tk.length<=.55).sort((a,b)=>a.raw-b.raw).slice(0,1);
+  else{const m=Math.min(...r.map(x=>x.sc));r=r.filter(x=>x.sc<=m+.12)}
+  return {l:r.sort((a,b)=>a.sc-b.sc).map(x=>x.s),exact}}
 const escHue=s=>(ESC.indexOf(s)*47+205)%360;
 function escCalc(s){const v=s.items.map((_,i)=>ESCS.sel[s.id+'_'+i]),f=v.filter(x=>x===undefined).length;
   if(f)return `<p class="es-wait">${s.single?'Escolha uma opção.':`Falta${f>1?'m':''} ${f} ${f>1?'itens':'item'} para calcular.`}</p>`;
@@ -68,16 +83,22 @@ function escCalc(s){const v=s.items.map((_,i)=>ESCS.sel[s.id+'_'+i]),f=v.filter(
 function escBody(s){return `${s.pre||''}${s.items.map(([nm,ops],i)=>`<div class="es-it"><p class="es-q">${nm}</p><div class="es-ops ${s.cls||''}">${ops.map(([t,p])=>`<button class="es-op" data-s="${s.id}" data-i="${i}" data-p="${p}" aria-pressed="${ESCS.sel[s.id+'_'+i]===p}"><span>${t}</span>${s.single||p==='NT'?'':`<b>${String(p).replace('-','−')}</b>`}</button>`).join('')}</div></div>`).join('')}
 <div class="es-out" id="eo-${s.id}" aria-live="polite">${escCalc(s)}</div><button class="link es-clr" data-esr="${s.id}">Limpar respostas</button>${s.extra||''}
 <details class="es-info"><summary>Como aplicar e interpretar</summary>${s.info}</details>`}
-function escHtml(s){const o=!!ESCS.open[s.id];return `<section class="es-card${o?' open':''}" id="es-${s.id}" style="--h:${escHue(s)}"><button class="es-hd" data-eso="${s.id}" aria-expanded="${o}"><span><b>${s.n}</b><small>${s.sub}</small></span><i aria-hidden="true"></i></button>${o?`<div class="es-bd">${escBody(s)}</div>`:''}</section>`}
+function escHtml(s){const o=!!ESCS.open[s.id]||ESCS.auto===s.id;return `<section class="es-card${o?' open':''}" id="es-${s.id}" style="--h:${escHue(s)}"><button class="es-hd" data-eso="${s.id}" aria-expanded="${o}"><span><b>${s.n}</b><small>${s.sub}</small></span><i aria-hidden="true"></i></button>${o?`<div class="es-bd">${escBody(s)}</div>`:''}</section>`}
 function renderEsc(){const box=$('#esc-body');if(!box)return;
-  const gs=ESC_G.filter(([g])=>!ESCS.g||ESCS.g===g);
-  box.innerHTML=`<div class="opt-group es-idx"><button class="chip" data-esg="" aria-pressed="${!ESCS.g}">Todas (${ESC.length})</button>${ESC_G.map(([g,l])=>`<button class="chip" data-esg="${g}" aria-pressed="${ESCS.g===g}">${l}</button>`).join('')}</div>${gs.map(([g,l])=>`<h2 class="es-gh">${l}</h2>${ESC.filter(s=>s.g===g).map(escHtml).join('')}`).join('')}<button class="btn full" id="esq-go" style="margin-top:14px">Fazer o quiz de escalas</button><p class="note">As escalas apoiam o julgamento clínico, não o substituem. Siga os protocolos da sua instituição.</p>`;
+  box.innerHTML=`<label class="search es-se"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="es-q" type="search" placeholder="Buscar escala (ex.: Braden, queda, AVC)" aria-label="Buscar escala" autocomplete="off" value="${esc(ESCS.q)}"></label><div id="es-list"></div><button class="btn full" id="esq-go" style="margin-top:14px">Fazer o quiz de escalas</button><p class="note">As escalas apoiam o julgamento clínico, não o substituem. Siga os protocolos da sua instituição.</p>`;
+  const list=()=>{const f=escFind(ESCS.q);let h;
+    if(f){ESCS.auto=f.l.length===1&&ESCS.q.trim().length>2?f.l[0].id:null;
+      h=f.l.length?`<p class="es-fm" role="status">${f.exact?`${f.l.length} escala${f.l.length>1?'s':''} encontrada${f.l.length>1?'s':''}`:`Não achei "${esc(ESCS.q.trim())}". Você quis dizer <b>${f.l.map(s=>esc(s.ab)).join('</b> ou <b>')}</b>?`}</p>${f.l.map(escHtml).join('')}`:`<div class="gl-empty">Nenhuma escala encontrada. Tente outro nome ou o assunto, como "dor" ou "queda".</div>`}
+    else{ESCS.auto=null;const gs=ESC_G.filter(([g])=>!ESCS.g||ESCS.g===g);
+      h=`<div class="opt-group es-idx"><button class="chip" data-esg="" aria-pressed="${!ESCS.g}">Todas (${ESC.length})</button>${ESC_G.map(([g,l])=>`<button class="chip" data-esg="${g}" aria-pressed="${ESCS.g===g}">${l}</button>`).join('')}</div>${gs.map(([g,l])=>`<h2 class="es-gh">${l}</h2>${ESC.filter(s=>s.g===g).map(escHtml).join('')}`).join('')}`}
+    $('#es-list').innerHTML=h};
+  list();$('#es-q').oninput=e=>{ESCS.q=e.target.value;list()};
   const redraw=s=>{$('#es-'+s.id).outerHTML=escHtml(s)};
   box.onclick=e=>{const o=e.target.closest('.es-op');if(o){const s=ESC.find(x=>x.id===o.dataset.s);ESCS.sel[s.id+'_'+o.dataset.i]=o.dataset.p==='NT'?'NT':+o.dataset.p;
       o.parentNode.querySelectorAll('.es-op').forEach(b=>b.setAttribute('aria-pressed',b===o));$('#eo-'+s.id).innerHTML=escCalc(s);return}
-    const h=e.target.closest('[data-eso]');if(h){const s=ESC.find(x=>x.id===h.dataset.eso);ESCS.open[s.id]=!ESCS.open[s.id];redraw(s);const n=$('#es-'+s.id);n.querySelector('.es-hd').focus({preventScroll:true});if(n.getBoundingClientRect().top<0)n.scrollIntoView({block:'start'});return}
+    const h=e.target.closest('[data-eso]');if(h){const s=ESC.find(x=>x.id===h.dataset.eso);const was=ESCS.open[s.id]||ESCS.auto===s.id;if(ESCS.auto===s.id)ESCS.auto=null;ESCS.open[s.id]=!was;redraw(s);const n=$('#es-'+s.id);n.querySelector('.es-hd').focus({preventScroll:true});if(n.getBoundingClientRect().top<0)n.scrollIntoView({block:'start'});return}
     const r=e.target.closest('[data-esr]');if(r){const s=ESC.find(x=>x.id===r.dataset.esr);s.items.forEach((_,i)=>delete ESCS.sel[s.id+'_'+i]);redraw(s);return}
-    const g=e.target.closest('[data-esg]');if(g){ESCS.g=g.dataset.esg;renderEsc()}};
+    const g=e.target.closest('[data-esg]');if(g){ESCS.g=g.dataset.esg;list()}};
   $('#esq-go').onclick=()=>{QZ.tab='play';QZ.cat='esc';startQuiz({cat:'esc',n:10});show('quiz');window.scrollTo(0,0)}}
 const ESC_Q=[
 ['Qual a pontuação mínima e máxima da Escala de Coma de Glasgow (sem pupilas)?','3 a 15','0 a 15','1 a 10','6 a 23','Cada item tem pelo menos 1 ponto.'],
