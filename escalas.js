@@ -57,23 +57,27 @@ const ESC=[
  res:(t,v)=>t>=7?['Risco alto',`NEWS2 ${t}: risco alto. Avaliação de emergência pela equipe médica e considerar transferência para UTI.`,'bad']:t>=5?['Risco médio',`NEWS2 ${t}: risco médio. Avaliação médica urgente e monitorização no mínimo de hora em hora.`,'mid']:v.some(x=>x===3)?['Atenção',`NEWS2 ${t}, com um parâmetro valendo 3: avaliação médica urgente.`,'mid']:['Risco baixo',`NEWS2 ${t}: risco baixo. Manter a frequência de sinais vitais (a cada 4 a 12 h conforme o protocolo).`,'ok'],
  info:`<p>Cada sinal vital ganha de 0 a 3 pontos. <b>0 a 4</b> baixo · <b>5 a 6</b> médio · <b>7 ou mais</b> alto. Um único parâmetro com 3 pontos também pede avaliação urgente.</p><p>Em pacientes com DPOC e meta de SpO2 de 88 a 92% (escala 2 da SpO2), os pontos da saturação são diferentes: siga o protocolo da instituição.</p>`}
 ];
-const ESCS={sel:{}};
-function escCalc(s){const v=s.items.map((_,i)=>ESCS.sel[s.id+'_'+i]);
-  if(v.some(x=>x===undefined))return `<p class="sub" style="margin:0">Escolha uma opção em cada item.</p>`;
-  if(v.includes('NT'))return `<div class="gz-res"><span>Resultado</span><b>Não é possível somar</b></div><p class="sub">Há item não testável (NT). Registre os itens separadamente, por exemplo: "AO 3, V NT, M 6".</p>`;
-  const t=v.reduce((a,b)=>a+b,0);const [l,txt,c]=s.res(t,v);
-  const extra=s.id==='glasgow'?`<p class="sub" style="margin:6px 0 0">Glasgow sem pupilas: ${v[0]+v[1]+v[2]} · Glasgow-P: ${t}</p>`:'';
-  return `<div class="es-res ${c}"><span>${s.single?'Resultado':'Total: '+t+' pontos'}</span><b>${l}</b><p>${txt}</p></div>${extra}`}
-function escHtml(s){return `<div class="panel es-card" id="es-${s.id}"><h2>${s.n}</h2><p class="sub">${s.sub}</p>
-${s.items.map(([nm,ops],i)=>`<div class="es-it"><p class="fld-label">${nm}</p><div class="es-ops">${ops.map(([t,p])=>`<button class="es-op" data-s="${s.id}" data-i="${i}" data-p="${p}" aria-pressed="${ESCS.sel[s.id+'_'+i]===p}"><span>${t}</span>${s.single||p==='NT'?'':`<b>${p>0?'+':''}${p}</b>`}</button>`).join('')}</div></div>`).join('')}
-<div class="es-out" id="eo-${s.id}">${escCalc(s)}</div><div class="mani-btns" style="margin-top:8px"><button class="btn ghost" data-esr="${s.id}">Limpar</button></div>
-<details class="es-info"><summary>Como aplicar e interpretar</summary>${s.info}</details></div>`}
+const ESC_G=[['neu','Neurológicas'],['dor','Dor, sedação e delirium'],['uti','Gravidade e emergência'],['neo','Recém-nascido'],['cir','Centro cirúrgico'],['ris','Risco e dependência'],['ava','Avaliação clínica']];
+const ESCS={sel:{},open:{},g:''};
+const escHue=s=>(ESC.indexOf(s)*47+205)%360;
+function escCalc(s){const v=s.items.map((_,i)=>ESCS.sel[s.id+'_'+i]),f=v.filter(x=>x===undefined).length;
+  if(f)return `<p class="es-wait">${s.single?'Escolha uma opção.':`Falta${f>1?'m':''} ${f} ${f>1?'itens':'item'} para calcular.`}</p>`;
+  if(v.includes('NT'))return `<div class="es-res mid"><b>Não é possível somar</b><p>Há item não testável (NT). Registre os itens separadamente, por exemplo: "AO 3, V NT, M 6".</p></div>`;
+  const t=v.reduce((a,b)=>a+b,0),[l,txt,c]=s.res(t,v);
+  return `<div class="es-res ${c}"><span>${s.single?'Resultado':s.tot?s.tot(t,v):'Total: '+t+(t===1?' ponto':' pontos')}</span><b>${l}</b><p>${txt}</p></div>`}
+function escBody(s){return `${s.pre||''}${s.items.map(([nm,ops],i)=>`<div class="es-it"><p class="es-q">${nm}</p><div class="es-ops ${s.cls||''}">${ops.map(([t,p])=>`<button class="es-op" data-s="${s.id}" data-i="${i}" data-p="${p}" aria-pressed="${ESCS.sel[s.id+'_'+i]===p}"><span>${t}</span>${s.single||p==='NT'?'':`<b>${String(p).replace('-','−')}</b>`}</button>`).join('')}</div></div>`).join('')}
+<div class="es-out" id="eo-${s.id}" aria-live="polite">${escCalc(s)}</div><button class="link es-clr" data-esr="${s.id}">Limpar respostas</button>${s.extra||''}
+<details class="es-info"><summary>Como aplicar e interpretar</summary>${s.info}</details>`}
+function escHtml(s){const o=!!ESCS.open[s.id];return `<section class="es-card${o?' open':''}" id="es-${s.id}" style="--h:${escHue(s)}"><button class="es-hd" data-eso="${s.id}" aria-expanded="${o}"><span><b>${s.n}</b><small>${s.sub}</small></span><i aria-hidden="true"></i></button>${o?`<div class="es-bd">${escBody(s)}</div>`:''}</section>`}
 function renderEsc(){const box=$('#esc-body');if(!box)return;
-  box.innerHTML=`<div class="opt-group es-idx">${ESC.map(s=>`<button class="chip" data-esgo="${s.id}">${s.ab}</button>`).join('')}</div>${ESC.map(escHtml).join('')}<button class="btn full" id="esq-go" style="margin-top:6px">Fazer o quiz de escalas</button><p class="note">As escalas apoiam o julgamento clínico, não o substituem. Siga os protocolos da sua instituição.</p>`;
-  box.onclick=e=>{const o=e.target.closest('.es-op');if(o){const s=ESC.find(x=>x.id===o.dataset.s),k=s.id+'_'+o.dataset.i,p=o.dataset.p==='NT'?'NT':+o.dataset.p;ESCS.sel[k]=p;
+  const gs=ESC_G.filter(([g])=>!ESCS.g||ESCS.g===g);
+  box.innerHTML=`<div class="opt-group es-idx"><button class="chip" data-esg="" aria-pressed="${!ESCS.g}">Todas (${ESC.length})</button>${ESC_G.map(([g,l])=>`<button class="chip" data-esg="${g}" aria-pressed="${ESCS.g===g}">${l}</button>`).join('')}</div>${gs.map(([g,l])=>`<h2 class="es-gh">${l}</h2>${ESC.filter(s=>s.g===g).map(escHtml).join('')}`).join('')}<button class="btn full" id="esq-go" style="margin-top:14px">Fazer o quiz de escalas</button><p class="note">As escalas apoiam o julgamento clínico, não o substituem. Siga os protocolos da sua instituição.</p>`;
+  const redraw=s=>{$('#es-'+s.id).outerHTML=escHtml(s)};
+  box.onclick=e=>{const o=e.target.closest('.es-op');if(o){const s=ESC.find(x=>x.id===o.dataset.s);ESCS.sel[s.id+'_'+o.dataset.i]=o.dataset.p==='NT'?'NT':+o.dataset.p;
       o.parentNode.querySelectorAll('.es-op').forEach(b=>b.setAttribute('aria-pressed',b===o));$('#eo-'+s.id).innerHTML=escCalc(s);return}
-    const r=e.target.closest('[data-esr]');if(r){const s=ESC.find(x=>x.id===r.dataset.esr);s.items.forEach((_,i)=>delete ESCS.sel[s.id+'_'+i]);$('#es-'+s.id).outerHTML=escHtml(s);return}
-    const g=e.target.closest('[data-esgo]');if(g){document.getElementById('es-'+g.dataset.esgo).scrollIntoView({block:'start',behavior:'smooth'})}};
+    const h=e.target.closest('[data-eso]');if(h){const s=ESC.find(x=>x.id===h.dataset.eso);ESCS.open[s.id]=!ESCS.open[s.id];redraw(s);const n=$('#es-'+s.id);n.querySelector('.es-hd').focus({preventScroll:true});if(n.getBoundingClientRect().top<0)n.scrollIntoView({block:'start'});return}
+    const r=e.target.closest('[data-esr]');if(r){const s=ESC.find(x=>x.id===r.dataset.esr);s.items.forEach((_,i)=>delete ESCS.sel[s.id+'_'+i]);redraw(s);return}
+    const g=e.target.closest('[data-esg]');if(g){ESCS.g=g.dataset.esg;renderEsc()}};
   $('#esq-go').onclick=()=>{QZ.tab='play';QZ.cat='esc';startQuiz({cat:'esc',n:10});show('quiz');window.scrollTo(0,0)}}
 const ESC_Q=[
 ['Qual a pontuação mínima e máxima da Escala de Coma de Glasgow (sem pupilas)?','3 a 15','0 a 15','1 a 10','6 a 23','Cada item tem pelo menos 1 ponto.'],

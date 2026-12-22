@@ -26,6 +26,8 @@ Site publicado: https://enfbase.com.br (o endereço antigo https://enfbase.verce
 | `data11.js` | Mais 30 medicamentos (soros, cardiologia, psiquiatria, antibióticos, obstetrícia e outros) |
 | `data12.js` | Mais 30 medicamentos (Dorflex, Neosaldina, nimesulida, dabigatrana, tenecteplase, metilergometrina, carvão ativado, azul de metileno e outros) |
 | `data13.js` | Mais 30 medicamentos (valsartana, sacubitril + valsartana, daptomicina, voriconazol, Buscopan Composto, fenoterol, pregabalina, oxicodona, desmopressina, hidroxocobalamina, idarucizumabe e outros) |
+| `escalas.js`, `escalas2.js` | 27 escalas clínicas com calculadora e perguntas do quiz |
+| `feridas.js` | Feridas e curativos: conteúdo, desenhos e perguntas do quiz |
 | `glos1.js` a `glos7.js` | Aba Termos: glossário com cerca de 2.370 itens (1.650 termos técnicos), siglas, prefixos, sufixos e radicais, com pesquisa (definições escritas para o EnfBase) |
 | `instr.js` | Aba Instrumentos: cerca de 30 materiais com fotos reais do Wikimedia Commons (licenças livres, com crédito) e desenhos próprios em SVG, tabelas de cores e tamanhos (jelco, agulhas, escalpe, sondas), como usar e cuidados |
 | `pcr.js` | Aba PCR e Arritmias (resumo do autor, macete, Protocolo CAGADA, traçados de ECG em SVG) e o quiz da aba |

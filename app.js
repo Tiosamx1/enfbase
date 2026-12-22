@@ -280,7 +280,7 @@ function renderHome(){
    ['guia','pill','',`Guia de medicamentos`,`${D.length} fichas: diluição, doses, vias e antídotos`],
    ['quiz','quiz','c-green','Quiz',`${bank().length} perguntas com desempenho por matéria`],
    ['pcr','pcr','c-red','PCR e Arritmias','Ritmos, arritmias, 5 Hs e 5 Ts e tipos de choque','Novo'],
-   ['escalas','calc','c-green','Escalas clínicas','Glasgow, Braden, Morse, RASS, dor e NEWS2 com calculadora','Novo'],
+   ['escalas','calc','c-green','Escalas clínicas',`${typeof ESC!=='undefined'?ESC.length:0} escalas com calculadora: Glasgow, Apgar, Braden, SOFA e mais`,'Novo'],
    ['feridas','pill','c-amber','Feridas e curativos','Cicatrização, tecidos, coberturas e lesão por pressão','Novo'],
    ['gaso','gaso','c-red','Gasometria','pH, CO2 e HCO3: macete ROMI, tipos e exercícios','Novo'],
    ['instr','instr','','Instrumentos',`${nIn} materiais: jelcos, agulhas, sondas e mais`],
