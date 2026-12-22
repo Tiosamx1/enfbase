@@ -86,6 +86,8 @@ function startSession(u,remember){
   ['#l-pass','#s-pass','#s-pass2'].forEach(i=>{$(i).value='';$(i).type='password'});document.querySelectorAll('.pw-eye').forEach(b=>{b.innerHTML=EYE;b.setAttribute('aria-label','Mostrar senha')});
   QZ.tab='play';QZ.active=false;group='';$('#q').value='';
   renderHello();renderGroups();renderList();renderQuizHome();renderHome();
+  // ao recarregar ou entrar de novo, a posição atual do histórico passa a ser a tela inicial
+  try{const st=history.state;if(st&&st.app&&st.v!=='home')history.replaceState({app:1,v:'home',id:null,d:st.d||0},'','#home')}catch(e){}
   show('home');window.scrollTo(0,0);
 }
 async function serverPost(acao,body){
@@ -206,14 +208,17 @@ function navPush(v){
   if(NAV_POP||!USER)return;
   const id=v==='detalhe'&&cur?cur.id:null,st=history.state;
   try{
-    if(!st||!st.app){NAV_D=0;history.replaceState({app:1,v,id,d:0},'','#'+v);return}
+    // primeira tela: deixa uma tela inicial de reserva (g) por baixo, para o "voltar" nunca sair direto do site
+    if(!st||!st.app){history.replaceState({app:1,v:'home',id:null,d:0,g:1},'','#home');NAV_D=1;history.pushState({app:1,v,id,d:1},'','#'+v);return}
     if(st.v===v&&st.id===id)return;
     NAV_D=(st.d||0)+1;history.pushState({app:1,v,id,d:NAV_D},'','#'+v);
   }catch(e){}
 }
 const canBack=()=>{try{return !!(history.state&&history.state.app&&history.state.d>0)}catch(e){return false}};
 window.addEventListener('popstate',e=>{
-  const st=e.state;if(!st||!st.app||!USER||$('#app').hidden)return;
+  if(!USER||$('#app').hidden)return;
+  const st=e.state&&e.state.app?e.state:{v:'home'};
+  if(st.g&&view==='home'){toast('Aperte voltar mais uma vez para sair');return}
   NAV_POP=true;
   try{
     if(st.v==='detalhe'&&st.id!=null&&D[st.id])openDetail(st.id);
